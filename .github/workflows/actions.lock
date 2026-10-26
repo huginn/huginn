@@ -27,6 +27,9 @@ workflows:
         - 'ruby/setup-ruby@v1.345.0'
         - 'step-security/harden-runner@v2.23.0'
     '.github/workflows/lockfile-maintenance.yml': []
+    '.github/workflows/plumber.yml':
+        - 'actions/checkout@v7.0.1'
+        - 'getplumber/plumber@v0.7.28'
     '.github/workflows/renovate_bundle_install_ruby.yml':
         - 'actions/checkout@v7.0.1'
         - 'ruby/setup-ruby@v1.345.0'
@@ -47,6 +50,11 @@ dependencies:
         commit: 'sha1-3a2844b7e9c422d3c10d287c895573f7108da1b3'
         owner_id: 44036562
         repo_id: 205262760
+    'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9':
+        ref: 'v7.0.2'
+        commit: 'sha1-cf430e030ddbb5b0abf93d22962f4752f3646cd9'
+        owner_id: 44036562
+        repo_id: 192625955
     'actions/upload-artifact@v7.0.2':
         ref: 'v7.0.2'
         commit: 'sha1-cf430e030ddbb5b0abf93d22962f4752f3646cd9'
@@ -67,6 +75,19 @@ dependencies:
         commit: 'sha1-f87e5991a6d7451dcb8d9637bfbc97413f497069'
         owner_id: 5429470
         repo_id: 288485773
+    'getplumber/plumber@v0.7.28':
+        ref: 'v0.7.28'
+        commit: 'sha1-f4a17c9125bcd3e401eb2400e025e53844c1e80f'
+        owner_id: 255179076
+        repo_id: 1137327132
+        uses:
+            - 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9'
+            - 'github/codeql-action@6f2ac81f5cd81fe351a197ba0b00d91d03cd2aee'
+    'github/codeql-action@6f2ac81f5cd81fe351a197ba0b00d91d03cd2aee':
+        ref: 'v4.39.0'
+        commit: 'sha1-6f2ac81f5cd81fe351a197ba0b00d91d03cd2aee'
+        owner_id: 9919
+        repo_id: 259445878
     'k1low/gh-setup@5fb38d34ea857e5a942b6fe10f1723e55055f6c0':
         ref: 'v1.11.9'
         commit: 'sha1-5fb38d34ea857e5a942b6fe10f1723e55055f6c0'
