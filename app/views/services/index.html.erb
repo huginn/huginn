@@ -14,7 +14,7 @@
         for guidance.
       </p>
       <%- Devise.omniauth_providers.each { |provider| -%>
-        <p><%= omniauth_button(provider) %></p>
+        <%= omniauth_button(provider) %>
       <%- } -%>
       <hr>
 
@@ -73,8 +73,10 @@
                   <% end %>
                   <% if Devise.omniauth_providers.include?(service.provider.to_sym) %>
                     <li>
-                      <%= link_to icon_tag('glyphicon-refresh') + ' Reauthorize'.html_safe,
-                                  send("user_#{service.provider}_omniauth_authorize_path", origin: "reauthorize_service:#{service.id}") %>
+                      <%= button_to icon_tag('glyphicon-refresh') + ' Reauthorize'.html_safe,
+                                    user_omniauth_authorize_path(service.provider),
+                                    params: { origin: "reauthorize_service:#{service.id}" },
+                                    class: 'reauthorize-service' %>
                     </li>
                   <% else %>
                     <li class="disabled">
