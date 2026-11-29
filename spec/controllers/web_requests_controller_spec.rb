@@ -120,6 +120,7 @@ describe WebRequestsController do
         'content-type' => 'text/html',
         'refresh' => '60',
         'referrer-policy' => 'unsafe-url',
+        'set-cookie' => 'example=value',
       }
       @agent.save!
 
@@ -127,6 +128,7 @@ describe WebRequestsController do
 
       expect(response.media_type).to eq('text/plain')
       expect(response.headers['Refresh']).to be_nil
+      expect(response.headers['Set-Cookie']).to be_nil
       expect(response.headers['Referrer-Policy']).to eq('no-referrer')
       expect(response.headers['X-Content-Type-Options']).to eq('nosniff')
     end

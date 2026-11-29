@@ -51,6 +51,7 @@ class WebRequestsController < ApplicationController
       response.headers['Content-Security-Policy'] = RESTRICTED_CONTENT_SECURITY_POLICY
       response.delete_header('Refresh')
       response.delete_header('Content-Type')
+      response.delete_header('Set-Cookie')
       response.headers['X-Content-Type-Options'] = 'nosniff'
       content_type = restricted_content_type(content_type) if content.is_a?(String)
     end
