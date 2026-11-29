@@ -1,12 +1,11 @@
 {
   "schema_version": 1,
-  "collected_at": "2026-11-28T17:51:57.392772Z",
+  "collected_at": "2026-11-29T17:52:32.973386Z",
   "images": {
     "ghcr.io/huginn/huginn": {
-      "count": 1254019,
+      "count": 1257342,
       "source": "https://github.com/huginn/huginn/pkgs/container/huginn",
       "daily_downloads": {
-        "2026-10-30": 3318,
         "2026-10-31": 3519,
         "2026-11-01": 3477,
         "2026-11-02": 2988,
@@ -35,14 +34,14 @@
         "2026-11-25": 1908,
         "2026-11-26": 2255,
         "2026-11-27": 2306,
-        "2026-11-28": 1641
+        "2026-11-28": 2421,
+        "2026-11-29": 2543
       }
     },
     "ghcr.io/huginn/huginn-single-process": {
-      "count": 149176,
+      "count": 149591,
       "source": "https://github.com/huginn/huginn/pkgs/container/huginn-single-process",
       "daily_downloads": {
-        "2026-10-30": 573,
         "2026-10-31": 573,
         "2026-11-01": 639,
         "2026-11-02": 729,
@@ -71,14 +70,14 @@
         "2026-11-25": 881,
         "2026-11-26": 458,
         "2026-11-27": 447,
-        "2026-11-28": 358
+        "2026-11-28": 458,
+        "2026-11-29": 315
       }
     },
     "ghcr.io/huginn/huginn-test": {
       "count": 2846,
       "source": "https://github.com/huginn/huginn/pkgs/container/huginn-test",
       "daily_downloads": {
-        "2026-10-30": 0,
         "2026-10-31": 0,
         "2026-11-01": 0,
         "2026-11-02": 0,
@@ -107,15 +106,16 @@
         "2026-11-25": 0,
         "2026-11-26": 0,
         "2026-11-27": 0,
-        "2026-11-28": 0
+        "2026-11-28": 0,
+        "2026-11-29": 0
       }
     },
     "docker.io/huginn/huginn": {
-      "count": 20457535,
+      "count": 20458127,
       "source": "https://hub.docker.com/v2/namespaces/huginn/repositories/huginn"
     },
     "docker.io/huginn/huginn-single-process": {
-      "count": 12850862,
+      "count": 12851110,
       "source": "https://hub.docker.com/v2/namespaces/huginn/repositories/huginn-single-process"
     }
   }
