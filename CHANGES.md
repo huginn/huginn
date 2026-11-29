@@ -3,6 +3,11 @@
 | DateOfChange   | Changes                                                                                                      |
 |----------------|--------------------------------------------------------------------------------------------------------------|
 | Nov 30, 2026   | Strip `Set-Cookie` from restricted Agent responses.  Start OAuth connections and reauthorize existing services from the Services page.  Direct GET links to provider authorization endpoints now return 404. |
+| Nov 30, 2026   | Update HTTParty to 0.25.1 and Puma to 8.1.3 for security fixes.  HTTParty restricts forwarding credentials and cookies on cross-origin redirects. [#3862](https://github.com/huginn/huginn/pull/3862) [#3863](https://github.com/huginn/huginn/pull/3863) |
+| Nov 30, 2026   | Click the URL in a WebhookAgent summary to copy it without sending a request to the endpoint. |
+| Nov 30, 2026   | Preserve long runs of punctuation when TelegramAgent splits text or media captions.  The private chat instructions now identify which bot to start. [#3850](https://github.com/huginn/huginn/pull/3850) [#3851](https://github.com/huginn/huginn/pull/3851) |
+| Nov 30, 2026   | Follow HTTP 308 redirects in the Liquid `uri_expand` filter. [#3859](https://github.com/huginn/huginn/pull/3859) |
+| Nov 30, 2026   | Load UI translations from gems listed in `ADDITIONAL_GEMS`.  See [Translation gems](README.md#translation-gems) for setup. [#3858](https://github.com/huginn/huginn/pull/3858) |
 | Nov 27, 2026   | Apply `OUTBOUND_PROXY` to SlackAgent webhook requests so they pass through the configured egress proxy. |
 | Nov 19, 2026   | Upgrade to Ruby 4.0.10 for security fixes in Regexp and String case conversion. [Ruby release notes](https://www.ruby-lang.org/en/news/2026/11/18/ruby-4-0-10-released/) |
 | Nov 18, 2026   | Restrict active content and cross-origin redirects from Agent web responses to administrator-owned Agents by default.  See the [upgrade guide](UPGRADING.md#web-responses-from-agents-owned-by-non-admin-users) for compatibility settings. |
