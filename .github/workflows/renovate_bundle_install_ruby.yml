@@ -17,7 +17,7 @@ jobs:
       contents: write
     steps:
       - name: Harden Runner
-        uses: step-security/harden-runner@v2.22.3
+        uses: step-security/harden-runner@v2.23.0
         with:
           egress-policy: audit
 
@@ -26,7 +26,7 @@ jobs:
           ref: ${{ github.event.pull_request.head.ref }}
           persist-credentials: false
 
-      - uses: ruby/setup-ruby@v1.342.0
+      - uses: ruby/setup-ruby@v1.345.0
 
       - name: Update bundle
         run: |
