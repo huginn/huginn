@@ -1,0 +1,17 @@
+#!/bin/bash
+set -e
+
+# Use the same bind address and port that setup_env resolves for Puma.
+source "$1"
+
+host="${IP:-127.0.0.1}"
+case "$host" in
+  0.0.0.0) host=127.0.0.1 ;;
+  ::|'[::]') host='[::1]' ;;
+  \[*\]) ;;
+  *:*) host="[$host]" ;;
+esac
+
+# A redirect to HTTPS also confirms the web process is responding.
+exec curl --disable --fail --silent --show-error --output /dev/null --noproxy '*' \
+  "http://${host}:${PORT:-3000}/about"

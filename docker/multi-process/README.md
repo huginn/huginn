@@ -50,6 +50,10 @@ If you do not wish to have the default 6 agents, you will want to set the above 
 
 The CMD launches Huginn via the scripts/init script. This may become the ENTRYPOINT later.  It does take under a minute for Huginn to come up.  Use environmental variables that match your DB's creds to ensure it works.
 
+## Health check
+
+Docker reports this container as healthy once Huginn's web server responds at its configured bind address and port.
+
 ## Usage
 
 Simple stand-alone usage (use only for testing/evaluation as it can not be updated without losing data):
