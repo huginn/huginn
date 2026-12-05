@@ -28,7 +28,7 @@ module Agents
 
         ### Writing
 
-        Every event will be writting into a file at `path`, Liquid interpolation is possible to change the path per event.
+        Every event will be writing into a file at `path`, Liquid interpolation is possible to change the path per event.
 
         When `append` is true the received data will be appended to the file.
 

@@ -24,7 +24,7 @@ module Agents
         * `server_url` must be set to the URL of your
         Huginn installation (probably "https://#{ENV['DOMAIN']}"), which must be web-accessible.  Be sure to set http/https correctly.
 
-        * `account_sid` and `auth_token` are your Twilio account credentials. `auth_token` must be the primary auth token for your Twilio accout.
+        * `account_sid` and `auth_token` are your Twilio account credentials. `auth_token` must be the primary auth token for your Twilio account.
 
         * If `reply_text` is set, it's contents will be sent back as a confirmation text.
 
