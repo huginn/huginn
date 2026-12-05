@@ -1,12 +1,11 @@
 {
   "schema_version": 1,
-  "collected_at": "2026-12-04T17:52:51.104513Z",
+  "collected_at": "2026-12-05T17:52:26.582755Z",
   "images": {
     "ghcr.io/huginn/huginn": {
-      "count": 1266588,
+      "count": 1268319,
       "source": "https://github.com/huginn/huginn/pkgs/container/huginn",
       "daily_downloads": {
-        "2026-11-05": 2429,
         "2026-11-06": 1816,
         "2026-11-07": 2582,
         "2026-11-08": 2121,
@@ -35,14 +34,14 @@
         "2026-12-01": 1560,
         "2026-12-02": 1546,
         "2026-12-03": 1664,
-        "2026-12-04": 1249
+        "2026-12-04": 1668,
+        "2026-12-05": 1312
       }
     },
     "ghcr.io/huginn/huginn-single-process": {
-      "count": 151675,
+      "count": 152134,
       "source": "https://github.com/huginn/huginn/pkgs/container/huginn-single-process",
       "daily_downloads": {
-        "2026-11-05": 740,
         "2026-11-06": 655,
         "2026-11-07": 586,
         "2026-11-08": 702,
@@ -71,14 +70,14 @@
         "2026-12-01": 386,
         "2026-12-02": 321,
         "2026-12-03": 395,
-        "2026-12-04": 365
+        "2026-12-04": 462,
+        "2026-12-05": 362
       }
     },
     "ghcr.io/huginn/huginn-test": {
-      "count": 2862,
+      "count": 3215,
       "source": "https://github.com/huginn/huginn/pkgs/container/huginn-test",
       "daily_downloads": {
-        "2026-11-05": 2,
         "2026-11-06": 0,
         "2026-11-07": 0,
         "2026-11-08": 0,
@@ -107,15 +106,16 @@
         "2026-12-01": 0,
         "2026-12-02": 3,
         "2026-12-03": 2,
-        "2026-12-04": 11
+        "2026-12-04": 364,
+        "2026-12-05": 0
       }
     },
     "docker.io/huginn/huginn": {
-      "count": 20461324,
+      "count": 20462545,
       "source": "https://hub.docker.com/v2/namespaces/huginn/repositories/huginn"
     },
     "docker.io/huginn/huginn-single-process": {
-      "count": 12852069,
+      "count": 12852589,
       "source": "https://hub.docker.com/v2/namespaces/huginn/repositories/huginn-single-process"
     }
   }
