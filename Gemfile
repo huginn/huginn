@@ -67,7 +67,7 @@ gem 'mqtt'
 gem 'pdf-reader'
 
 # S3Agent
-gem 'aws-sdk-s3', '~> 1', '>= 1.245.2'
+gem 'aws-sdk-s3', '~> 1', '>= 1.246.0'
 
 # SlackAgent
 gem 'slack-notifier'
@@ -128,7 +128,7 @@ gem 'mini_magick', '>= 5.4.0'
 gem 'multi_xml'
 gem 'nokogiri', '>= 1.19.7'
 gem 'omniauth'
-gem 'omniauth-rails_csrf_protection', '~> 2.0'
+gem 'omniauth-rails_csrf_protection', '~> 2.0', '>= 2.0.1'
 gem 'ostruct'
 gem 'puma'
 gem "rails", "~> 8.1.4", ">= 8.1.4.1"
