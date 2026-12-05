@@ -28,7 +28,7 @@ module Agents
 
         When `watch` is set to `true` the S3Agent will watch the specified `bucket` for changes. An event will be emitted for every detected change.
 
-        When `watch` is set to `false` the agent will emit an event for every file in the bucket on each sheduled run.
+        When `watch` is set to `false` the agent will emit an event for every file in the bucket on each scheduled run.
 
         #{emitting_file_handling_agent_description}
 
