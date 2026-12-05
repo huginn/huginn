@@ -24,6 +24,37 @@ en:
       about: "About"
       logout: "Logout"
       login: "Login"
+  jobs:
+    status:
+      failed: "failed"
+      running: "running"
+      queued: "queued"
+    relative_time:
+      ago: "%{distance} ago"
+      in: "in %{distance}"
+    index:
+      title: "Jobs"
+      heading: "Background Jobs"
+      status: "Status"
+      agent_or_job: "Agent / Job"
+      created: "Created"
+      next_run: "Next Run"
+      attempts: "Attempts"
+      last_error: "Last Error"
+      system: "(system)"
+      deleted: "(deleted)"
+      unknown: "(unknown)"
+      time_ago: "%{time} ago"
+      time_ago_for_user: "%{time} ago for %{user}"
+      close: "Close"
+      error_backtrace: "Error Backtrace"
+      run_now: "Run now"
+      delete: "Delete"
+      confirm_delete_job: "Really delete this job?"
+      remove_failed_jobs: "Remove failed jobs"
+      retry_queued_jobs: "Retry queued jobs"
+      remove_all_jobs: "Remove all jobs"
+      confirm_remove_all_jobs: "Are you sure you want to delete ALL pending jobs for all Huginn users?"
   devise:
     failure:
       deactivated_account: "Your account has been deactivated by an administrator."
