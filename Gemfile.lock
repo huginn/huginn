@@ -106,7 +106,7 @@ GEM
     aws-sdk-kms (1.145.0)
       aws-sdk-core (~> 3, >= 3.270.0)
       aws-sigv4 (~> 1.5)
-    aws-sdk-s3 (1.245.2)
+    aws-sdk-s3 (1.246.1)
       aws-sdk-core (~> 3, >= 3.269.0)
       aws-sdk-kms (~> 1)
       aws-sigv4 (~> 1.5)
@@ -264,12 +264,12 @@ GEM
       base64 (~> 0.2)
       faraday (>= 1.0, < 3.a)
     google-cloud-errors (1.7.1)
-    google-cloud-translate-v2 (1.2.1)
+    google-cloud-translate-v2 (1.2.2)
       faraday (>= 1.0, < 3.a)
       google-cloud-core (~> 1.6)
       googleapis-common-protos (>= 1.3.10, < 2.a)
       googleapis-common-protos-types (>= 1.0.5, < 2.a)
-      googleauth (>= 0.16.2, < 2.a)
+      googleauth (~> 1.12)
     google-logging-utils (0.2.2)
     google-protobuf (4.36.2)
       bigdecimal
@@ -551,7 +551,7 @@ GEM
     prism (2.1.0-x86_64-linux-gnu)
     pstore (0.3.0)
     public_suffix (7.0.5)
-    puma (8.1.3)
+    puma (8.1.4)
       nio4r (~> 2.0)
     raabro (1.5.0)
     racc (1.8.1)
@@ -803,7 +803,7 @@ PLATFORMS
 
 DEPENDENCIES
   ace-rails-ap
-  aws-sdk-s3 (~> 1, >= 1.245.2)
+  aws-sdk-s3 (~> 1, >= 1.246.1)
   bootsnap
   bootstrap-kaminari-views
   capistrano
@@ -863,7 +863,7 @@ DEPENDENCIES
   omniauth-evernote
   omniauth-google-oauth2 (~> 1.2.3)
   omniauth-oauth (~> 1.3)
-  omniauth-rails_csrf_protection (~> 2.0)
+  omniauth-rails_csrf_protection (~> 2.0, >= 2.0.1)
   omniauth-twitter
   ostruct
   pdf-reader
