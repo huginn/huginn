@@ -32,7 +32,7 @@ jobs:
       tag: ${{ inputs.tag || github.ref_name }}
     steps:
       - name: Harden Runner
-        uses: step-security/harden-runner@v2.23.0
+        uses: step-security/harden-runner@v2.24.0
         with:
           egress-policy: audit
 
@@ -54,7 +54,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up Ruby
-        uses: ruby/setup-ruby@v1.345.0
+        uses: ruby/setup-ruby@v1.346.0
         with:
           ruby-version: "4.0.10"
           working-directory: docker-specs
@@ -100,7 +100,7 @@ jobs:
       DEPLOYMENT_URL: ${{ matrix.registry == 'ghcr' && format('https://github.com/huginn/huginn/pkgs/container/{0}', matrix.docker_image == 'huginn/huginn' && 'huginn' || 'huginn-single-process') || format('https://hub.docker.com/r/{0}/tags', matrix.docker_image) }}
     steps:
       - name: Harden Runner
-        uses: step-security/harden-runner@v2.23.0
+        uses: step-security/harden-runner@v2.24.0
         with:
           egress-policy: audit
 

@@ -34,13 +34,13 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Harden Runner
-        uses: step-security/harden-runner@v2.23.0
+        uses: step-security/harden-runner@v2.24.0
         with:
           egress-policy: audit
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - uses: ruby/setup-ruby@v1.345.0
+      - uses: ruby/setup-ruby@v1.346.0
         with:
           ruby-version: "4.0.10"
           bundler-cache: true
@@ -62,13 +62,13 @@ jobs:
       cancel-in-progress: false
     steps:
       - name: Harden Runner
-        uses: step-security/harden-runner@v2.23.0
+        uses: step-security/harden-runner@v2.24.0
         with:
           egress-policy: audit
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - uses: ruby/setup-ruby@v1.345.0
+      - uses: ruby/setup-ruby@v1.346.0
         with:
           ruby-version: "4.0.10"
           bundler-cache: true
