@@ -221,5 +221,15 @@ describe Utils do
       expect(uri).to be_a(URI::HTTP)
       expect(uri.to_s).to eq "http://xn--l8j/%E3%81%82?a[]=%2F&b=%E3%81%82#100%25"
     end
+
+    it 'should escape a percent sign that does not start a percent-encoded octet' do
+      expect(Utils.normalize_uri("http://example.com/?q=100% off").to_s).to eq "http://example.com/?q=100%25%20off"
+      expect(Utils.normalize_uri("http://example.com/?q=%zz").to_s).to eq "http://example.com/?q=%25zz"
+      expect(Utils.normalize_uri("http://example.com/#50% off").to_s).to eq "http://example.com/#50%25%20off"
+    end
+
+    it 'should keep a percent-encoded octet that follows an unsafe character' do
+      expect(Utils.normalize_uri("http://example.com/?b=\u{3042}%2F").to_s).to eq "http://example.com/?b=%E3%81%82%2F"
+    end
   end
 end

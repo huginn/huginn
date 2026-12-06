@@ -72,7 +72,7 @@ module Utils
     private
 
     def escape_uri_unsafe_characters(string)
-      string.gsub(/(?!%[\h\H]{2})[^\-_.!~*'()a-zA-Z\d;\/?:@&=+$,\[\]]+/) { |unsafe|
+      string.gsub(/(?:(?!%\h{2})[^\-_.!~*'()a-zA-Z\d;\/?:@&=+$,\[\]])+/) { |unsafe|
         unsafe.bytes.each_with_object(String.new) { |uc, s|
           s << '%%%02X' % uc
         }
