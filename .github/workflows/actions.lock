@@ -5,7 +5,7 @@ version: 'v0.0.3'
 workflows:
     '.github/workflows/actions-lock.yml':
         - 'actions/checkout@v7.0.1'
-        - 'step-security/harden-runner@v2.23.0'
+        - 'step-security/harden-runner@v2.24.0'
     '.github/workflows/ci.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/download-artifact@v8.0.2'
@@ -14,23 +14,23 @@ workflows:
         - 'docker/login-action@v4.8.0'
         - 'docker/setup-buildx-action@v4.4.1'
         - 'k1low/octocov-action@v1.5.2'
-        - 'ruby/setup-ruby@v1.345.0'
-        - 'step-security/harden-runner@v2.23.0'
+        - 'ruby/setup-ruby@v1.346.0'
+        - 'step-security/harden-runner@v2.24.0'
     '.github/workflows/container-downloads.yml':
         - 'actions/checkout@v7.0.1'
-        - 'ruby/setup-ruby@v1.345.0'
-        - 'step-security/harden-runner@v2.23.0'
+        - 'ruby/setup-ruby@v1.346.0'
+        - 'step-security/harden-runner@v2.24.0'
     '.github/workflows/docker-tag.yml':
         - 'actions/checkout@v7.0.1'
         - 'docker/login-action@v4.8.0'
         - 'docker/setup-buildx-action@v4.4.1'
-        - 'ruby/setup-ruby@v1.345.0'
-        - 'step-security/harden-runner@v2.23.0'
+        - 'ruby/setup-ruby@v1.346.0'
+        - 'step-security/harden-runner@v2.24.0'
     '.github/workflows/lockfile-maintenance.yml': []
     '.github/workflows/renovate_bundle_install_ruby.yml':
         - 'actions/checkout@v7.0.1'
-        - 'ruby/setup-ruby@v1.345.0'
-        - 'step-security/harden-runner@v2.23.0'
+        - 'ruby/setup-ruby@v1.346.0'
+        - 'step-security/harden-runner@v2.24.0'
 dependencies:
     'actions/checkout@v7.0.1':
         ref: 'v7.0.1'
@@ -80,13 +80,13 @@ dependencies:
         uses:
             - 'actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3'
             - 'k1low/gh-setup@5fb38d34ea857e5a942b6fe10f1723e55055f6c0'
-    'ruby/setup-ruby@v1.345.0':
-        ref: 'v1.345.0'
-        commit: 'sha1-145243922b4465b78e04dd66294782c7de45901f'
+    'ruby/setup-ruby@v1.346.0':
+        ref: 'v1.346.0'
+        commit: 'sha1-13841a643d859a0b8166ebb0211afbf488121be4'
         owner_id: 210414
         repo_id: 231208785
-    'step-security/harden-runner@v2.23.0':
-        ref: 'v2.23.0'
-        commit: 'sha1-aebdcf6156ab6691adf63218240e476564a1ed4c'
+    'step-security/harden-runner@v2.24.0':
+        ref: 'v2.24.0'
+        commit: 'sha1-a0aec960f8e7f7f2a0335a089fb53d28a4bedeab'
         owner_id: 88700172
         repo_id: 422287306
