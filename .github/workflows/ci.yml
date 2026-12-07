@@ -61,7 +61,7 @@ jobs:
           --health-retries 3
     steps:
       - name: Harden Runner
-        uses: step-security/harden-runner@v2.23.0
+        uses: step-security/harden-runner@v2.24.0
         with:
           egress-policy: audit
 
@@ -70,7 +70,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up Ruby
-        uses: ruby/setup-ruby@v1.345.0
+        uses: ruby/setup-ruby@v1.348.0
         with:
           rubygems: latest
           bundler: latest
@@ -104,7 +104,7 @@ jobs:
       pull-requests: write
     steps:
       - name: Harden Runner
-        uses: step-security/harden-runner@v2.23.0
+        uses: step-security/harden-runner@v2.24.0
         with:
           egress-policy: audit
 
@@ -143,7 +143,7 @@ jobs:
       cancel-in-progress: false
     steps:
       - name: Harden Runner
-        uses: step-security/harden-runner@v2.23.0
+        uses: step-security/harden-runner@v2.24.0
         with:
           egress-policy: audit
 
@@ -200,7 +200,7 @@ jobs:
       DOCKERFILE: docker/${{ contains(matrix.docker_image, 'single-process') && 'single-process' || 'multi-process' }}/Dockerfile
     steps:
       - name: Harden Runner
-        uses: step-security/harden-runner@v2.23.0
+        uses: step-security/harden-runner@v2.24.0
         with:
           egress-policy: audit
 
@@ -259,7 +259,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - name: Harden Runner
-        uses: step-security/harden-runner@v2.23.0
+        uses: step-security/harden-runner@v2.24.0
         with:
           egress-policy: audit
 
@@ -291,7 +291,7 @@ jobs:
       DOCKER_ARTIFACT_BASENAME: ${{ matrix.docker_image == 'huginn/huginn' && 'huginn' || 'huginn-single-process' }}
     steps:
       - name: Harden Runner
-        uses: step-security/harden-runner@v2.23.0
+        uses: step-security/harden-runner@v2.24.0
         with:
           egress-policy: audit
 
@@ -343,7 +343,7 @@ jobs:
           - huginn/huginn-single-process
     steps:
       - name: Harden Runner
-        uses: step-security/harden-runner@v2.23.0
+        uses: step-security/harden-runner@v2.24.0
         with:
           egress-policy: audit
 
@@ -390,7 +390,7 @@ jobs:
       packages: write
     steps:
       - name: Harden Runner
-        uses: step-security/harden-runner@v2.23.0
+        uses: step-security/harden-runner@v2.24.0
         with:
           egress-policy: audit
 
