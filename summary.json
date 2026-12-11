@@ -1,124 +1,124 @@
 {
   "schema_version": 1,
-  "collected_at": "2026-12-10T17:53:23.217979Z",
-  "total": 34753859,
+  "collected_at": "2026-12-11T17:52:51.339855Z",
+  "total": 34759006,
   "images": {
     "ghcr.io/huginn/huginn": {
-      "count": 1277541,
+      "count": 1279414,
       "periods": {
         "1": {
           "requested_days": 1,
           "from": "2026-12-09T17:52:54.382590Z",
-          "to": "2026-12-10T17:53:23.217979Z",
-          "elapsed_seconds": 86428,
+          "to": "2026-12-11T17:52:51.339855Z",
+          "elapsed_seconds": 172796,
           "missing_days": 0,
           "counter_decreased": false,
-          "downloads": 1828
+          "downloads": 3701
         },
         "7": {
           "requested_days": 7,
-          "from": "2026-12-02T17:53:13.853451Z",
-          "to": "2026-12-10T17:53:23.217979Z",
-          "elapsed_seconds": 691209,
+          "from": "2026-12-04T17:52:51.104513Z",
+          "to": "2026-12-11T17:52:51.339855Z",
+          "elapsed_seconds": 604800,
           "missing_days": 0,
           "counter_decreased": false,
-          "downloads": 14229
+          "downloads": 12826
         },
         "30": null
       }
     },
     "ghcr.io/huginn/huginn-single-process": {
-      "count": 154512,
+      "count": 154884,
       "periods": {
         "1": {
           "requested_days": 1,
           "from": "2026-12-09T17:52:54.382590Z",
-          "to": "2026-12-10T17:53:23.217979Z",
-          "elapsed_seconds": 86428,
+          "to": "2026-12-11T17:52:51.339855Z",
+          "elapsed_seconds": 172796,
           "missing_days": 0,
           "counter_decreased": false,
-          "downloads": 410
+          "downloads": 782
         },
         "7": {
           "requested_days": 7,
-          "from": "2026-12-02T17:53:13.853451Z",
-          "to": "2026-12-10T17:53:23.217979Z",
-          "elapsed_seconds": 691209,
+          "from": "2026-12-04T17:52:51.104513Z",
+          "to": "2026-12-11T17:52:51.339855Z",
+          "elapsed_seconds": 604800,
           "missing_days": 0,
           "counter_decreased": false,
-          "downloads": 3676
+          "downloads": 3209
         },
         "30": null
       }
     },
     "ghcr.io/huginn/huginn-test": {
-      "count": 3225,
+      "count": 3233,
       "periods": {
         "1": {
           "requested_days": 1,
           "from": "2026-12-09T17:52:54.382590Z",
-          "to": "2026-12-10T17:53:23.217979Z",
-          "elapsed_seconds": 86428,
+          "to": "2026-12-11T17:52:51.339855Z",
+          "elapsed_seconds": 172796,
           "missing_days": 0,
           "counter_decreased": false,
-          "downloads": 0
+          "downloads": 8
         },
         "7": {
           "requested_days": 7,
-          "from": "2026-12-02T17:53:13.853451Z",
-          "to": "2026-12-10T17:53:23.217979Z",
-          "elapsed_seconds": 691209,
+          "from": "2026-12-04T17:52:51.104513Z",
+          "to": "2026-12-11T17:52:51.339855Z",
+          "elapsed_seconds": 604800,
           "missing_days": 0,
           "counter_decreased": false,
-          "downloads": 376
+          "downloads": 371
         },
         "30": null
       }
     },
     "docker.io/huginn/huginn": {
-      "count": 20465430,
+      "count": 20467077,
       "periods": {
         "1": {
           "requested_days": 1,
           "from": "2026-12-09T17:52:54.382590Z",
-          "to": "2026-12-10T17:53:23.217979Z",
-          "elapsed_seconds": 86428,
+          "to": "2026-12-11T17:52:51.339855Z",
+          "elapsed_seconds": 172796,
           "missing_days": 0,
           "counter_decreased": false,
-          "downloads": 521
+          "downloads": 2168
         },
         "7": {
           "requested_days": 7,
-          "from": "2026-12-02T17:53:13.853451Z",
-          "to": "2026-12-10T17:53:23.217979Z",
-          "elapsed_seconds": 691209,
+          "from": "2026-12-04T17:52:51.104513Z",
+          "to": "2026-12-11T17:52:51.339855Z",
+          "elapsed_seconds": 604800,
           "missing_days": 0,
           "counter_decreased": false,
-          "downloads": 5238
+          "downloads": 5753
         },
         "30": null
       }
     },
     "docker.io/huginn/huginn-single-process": {
-      "count": 12853151,
+      "count": 12854398,
       "periods": {
         "1": {
           "requested_days": 1,
           "from": "2026-12-09T17:52:54.382590Z",
-          "to": "2026-12-10T17:53:23.217979Z",
-          "elapsed_seconds": 86428,
+          "to": "2026-12-11T17:52:51.339855Z",
+          "elapsed_seconds": 172796,
           "missing_days": 0,
           "counter_decreased": false,
-          "downloads": 68
+          "downloads": 1315
         },
         "7": {
           "requested_days": 7,
-          "from": "2026-12-02T17:53:13.853451Z",
-          "to": "2026-12-10T17:53:23.217979Z",
-          "elapsed_seconds": 691209,
+          "from": "2026-12-04T17:52:51.104513Z",
+          "to": "2026-12-11T17:52:51.339855Z",
+          "elapsed_seconds": 604800,
           "missing_days": 0,
           "counter_decreased": false,
-          "downloads": 1260
+          "downloads": 2329
         },
         "30": null
       }
