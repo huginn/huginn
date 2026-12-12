@@ -1,0 +1,8 @@
+{
+  "image": "ghcr.io/huginn/huginn",
+  "date": "2026-12-12",
+  "downloads": 1374,
+  "source": "https://github.com/huginn/huginn/pkgs/container/huginn",
+  "observed_at": "2026-12-12T17:52:51.423473Z",
+  "provisional": true
+}
