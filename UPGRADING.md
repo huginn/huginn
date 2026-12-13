@@ -47,7 +47,7 @@ Use an `http://` proxy URL for compatibility with open-uri clients.  See [outbou
 
 Introduced on `master` on 2026-10-14; included in v2026.10.14.
 
-Heroku deprecated the `heroku-22` stack and rejects builds on it from November 2026.  New apps created from `app.json` or `bin/setup_heroku` now use `heroku-24` and Heroku's native multi-buildpack support instead of `heroku-buildpack-multi`.
+Heroku deprecated the `heroku-22` stack and rejects builds on it from 2026-11.  New apps created from `app.json` or `bin/setup_heroku` now use `heroku-24` and Heroku's native multi-buildpack support instead of `heroku-buildpack-multi`.
 
 Existing apps keep their stack and the `BUILDPACK_URL` setting when Huginn is updated, so move them yourself.  Set the new stack, replace `BUILDPACK_URL` with the buildpacks listed in `app.json`, and then deploy as described in the [Heroku update guide](doc/heroku/update.md):
 
