@@ -1,0 +1,26 @@
+# Plumber overlay: inherits every control from the CLI's built-in
+# baseline, only the differences for this repository are written here.
+# Run 'plumber config resolve' to see the full effective config.
+extends: plumber:default
+version: '2.0'
+
+github:
+  controls:
+    githubActionMustComeFromAuthorizedSources:
+      # Keep the curated default list and trust the actions this
+      # repository uses on top of it: the coverage report and the setup
+      # action it calls, the runner hardening, and the maintainer's own
+      # lockfile maintenance workflow.
+      includePlumberDefaults: true
+      trustedGithubActions:
+        - k1LoW/gh-setup
+        - k1LoW/octocov-action
+        - knu/lockfile-maintenance-action
+        - step-security/harden-runner
+
+    # Plumber v0.7.24 added this check: tags must be protected by a ruleset.
+    # This repository has no tag ruleset, a setting only an admin can add, so
+    # the check is off here. Delete these lines once tags are protected.
+    # https://getplumber.io/docs/cli/issues/ISSUE-510
+    tagMustBeProtected:
+      enabled: false
