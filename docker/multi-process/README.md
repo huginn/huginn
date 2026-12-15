@@ -14,7 +14,7 @@ It is possible to use a separate mysql/mariadb/postgres container for the databa
 
 __NOTE:__ If you do not export the volume, or use a separate database container, you cannot update Huginn without losing your data.
 
-The scripts/init script is aware of mysql and postgres linked containers through the environment variables:
+The scripts/init script is aware of mysql and postgres linked containers (legacy `--link`) through the environment variables:
 
     MYSQL_PORT_3306_TCP_ADDR
     MYSQL_PORT_3306_TCP_PORT
@@ -60,9 +60,14 @@ Use a volume to export the data of the internal mysql server:
 
     docker run --rm -it -p 3000:3000 -v /home/huginn/mysql-data:/var/lib/mysql ghcr.io/huginn/huginn
 
-To link to another mysql container, for example:
+Docker's `--link` option is deprecated. Instead, put the containers on a user-defined network, where they reach each other by container name, and tell Huginn where the database is with `DATABASE_ADAPTER` and `DATABASE_HOST`. (Setting only `HUGINN_DATABASE_HOST` is not enough: without a link or `DATABASE_ADAPTER`, the image starts its built-in mysql.)
+
+To use another mysql container, for example:
+
+    docker network create huginn
 
     docker run --name huginn_mysql \
+        --network huginn \
         -e MYSQL_DATABASE=huginn \
         -e MYSQL_USER=huginn \
         -e MYSQL_PASSWORD=somethingsecret \
@@ -70,21 +75,26 @@ To link to another mysql container, for example:
         mysql:8.4
 
     docker run --rm --name huginn \
-        --link huginn_mysql:mysql \
+        --network huginn \
+        -e DATABASE_ADAPTER=mysql2 \
+        -e DATABASE_HOST=huginn_mysql \
         -p 3000:3000 \
         -e HUGINN_DATABASE_NAME=huginn \
         -e HUGINN_DATABASE_USERNAME=huginn \
         -e HUGINN_DATABASE_PASSWORD=somethingsecret \
         ghcr.io/huginn/huginn
 
-To link to another container named 'postgres':
+To use a postgres container (with the `huginn` network from above):
 
     docker run --name huginn_postgres \
+        --network huginn \
         -e POSTGRES_PASSWORD=mysecretpassword \
         -e POSTGRES_USER=huginn -d postgres
 
     docker run --rm --name huginn \
-        --link huginn_postgres:postgres \
+        --network huginn \
+        -e DATABASE_ADAPTER=postgresql \
+        -e DATABASE_HOST=huginn_postgres \
         -p 3000:3000 \
         -e HUGINN_DATABASE_USERNAME=huginn \
         -e HUGINN_DATABASE_PASSWORD=mysecretpassword \
