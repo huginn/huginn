@@ -2,6 +2,11 @@
 
 | Date       | Changes                                                                                                      |
 |------------|--------------------------------------------------------------------------------------------------------------|
+| 2026-12-21 | Update Crass to 1.0.10 for CSS sanitization security. [#3886](https://github.com/huginn/huginn/pull/3886) |
+| 2026-12-21 | Prevent JqAgent filters from loading local jq modules and JSON files.  Thanks to [@itaya12](https://github.com/itaya12) for the report.  See the [upgrade notes](UPGRADING.md#jqagent-module-loading). [GHSA-hvr4-hrrg-9g8x](https://github.com/huginn/huginn/security/advisories/GHSA-hvr4-hrrg-9g8x) |
+| 2026-12-21 | Skip filesystem checks when validating a ShellCommandAgent if insecure Agents are disabled.  Thanks to [@web-hacker-team](https://github.com/web-hacker-team) for the report. [GHSA-9jvh-68wq-3457](https://github.com/huginn/huginn/security/advisories/GHSA-9jvh-68wq-3457) |
+| 2026-12-21 | Apply the configured `AGENT_PROXY` to the Liquid `uri_expand` filter when an Agent opts in.  Thanks to [@NixAudits](https://github.com/NixAudits) for the report. [GHSA-42g2-8wr5-874m](https://github.com/huginn/huginn/security/advisories/GHSA-42g2-8wr5-874m) |
+| 2026-12-21 | Validate Agent association ownership before interpolating options, and restrict Liquid access to related Agents and key-value stores to the same user.  Thanks to [@oz9un](https://github.com/oz9un) and [@NixAudits](https://github.com/NixAudits) for the reports. [GHSA-9h49-qjrh-373h](https://github.com/huginn/huginn/security/advisories/GHSA-9h49-qjrh-373h) |
 | 2026-11-30 | Strip `Set-Cookie` from restricted Agent responses.  Start OAuth connections and reauthorize existing services from the Services page.  Direct GET links to provider authorization endpoints now return 404. |
 | 2026-11-30 | Update HTTParty to 0.25.1 and Puma to 8.1.3 for security fixes.  HTTParty restricts forwarding credentials and cookies on cross-origin redirects. [#3862](https://github.com/huginn/huginn/pull/3862) [#3863](https://github.com/huginn/huginn/pull/3863) |
 | 2026-11-30 | Click the URL in a WebhookAgent summary to copy it without sending a request to the endpoint. |
