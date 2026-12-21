@@ -7,15 +7,7 @@ module AgentProxyConcern
   end
 
   def request_proxy
-    if (proxy = OutboundProxy.url)
-      return proxy
-    end
-
-    if boolify(options["use_agent_proxy"])
-      OutboundProxy.agent_url or raise OutboundProxy::ConfigurationError, "use_agent_proxy requires AGENT_PROXY"
-    else
-      interpolated["proxy"].presence
-    end
+    OutboundProxy.agent_request_url(options["use_agent_proxy"]) || interpolated["proxy"].presence
   end
 
   private

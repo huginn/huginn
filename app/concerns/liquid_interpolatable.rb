@@ -178,7 +178,10 @@ module LiquidInterpolatable
         end
       end
 
+      agent = @context&.registers&.[](:agent)
+      proxy = OutboundProxy.agent_request_url(agent&.options&.[]('use_agent_proxy'))
       http = Faraday.new do |builder|
+        builder.proxy = proxy if proxy
         builder.adapter :net_http
         # The follow_redirects middleware does not handle non-HTTP URLs.
       end
