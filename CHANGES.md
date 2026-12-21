@@ -2,6 +2,7 @@
 
 | Date       | Changes                                                                                                      |
 |------------|--------------------------------------------------------------------------------------------------------------|
+| 2026-12-21 | Update Ruby and npm dependencies.  Feedjira 4.1.0 exposes YouTube video thumbnails in RssAgent's `image` field. [#3884](https://github.com/huginn/huginn/pull/3884) |
 | 2026-12-21 | Update Crass to 1.0.10 for CSS sanitization security. [#3886](https://github.com/huginn/huginn/pull/3886) |
 | 2026-12-21 | Prevent JqAgent filters from loading local jq modules and JSON files.  Thanks to [@itaya12](https://github.com/itaya12) for the report.  See the [upgrade notes](UPGRADING.md#jqagent-module-loading). [GHSA-hvr4-hrrg-9g8x](https://github.com/huginn/huginn/security/advisories/GHSA-hvr4-hrrg-9g8x) |
 | 2026-12-21 | Skip filesystem checks when validating a ShellCommandAgent if insecure Agents are disabled.  Thanks to [@web-hacker-team](https://github.com/web-hacker-team) for the report. [GHSA-9jvh-68wq-3457](https://github.com/huginn/huginn/security/advisories/GHSA-9jvh-68wq-3457) |
