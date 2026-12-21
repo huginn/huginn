@@ -49,14 +49,11 @@ class Agent < ActiveRecord::Base
 
   validates_presence_of :name, :user
   validates_inclusion_of :keep_events_for, in: EVENT_RETENTION_SCHEDULES.map(&:last)
-  validates :sources, owned_by: :user_id
-  validates :receivers, owned_by: :user_id
-  validates :controllers, owned_by: :user_id
-  validates :control_targets, owned_by: :user_id
-  validates :scenarios, owned_by: :user_id
+  OWNED_ASSOCIATIONS = %i[sources receivers controllers control_targets scenarios].freeze
+  validates(*OWNED_ASSOCIATIONS, owned_by: :user_id)
   validate :validate_service_ownership
   validate :validate_schedule
-  validate :validate_options
+  validate :validate_interpolation, :validate_options, unless: :invalid_association_ownership?
 
   after_initialize :set_default_schedule
   before_validation :set_default_schedule
@@ -322,6 +319,10 @@ class Agent < ActiveRecord::Base
 
   attr_accessor :current_event
 
+  def invalid_association_ownership?
+    (OWNED_ASSOCIATIONS + [:service]).any? { |association| errors[association].present? }
+  end
+
   def validate_service_ownership
     return if service.nil? || service.global? || service.user_id == user_id
 
@@ -547,6 +548,12 @@ class Agent < ActiveRecord::Base
       keep_events_for
       propagate_immediately
     ]
+
+    %i[sources receivers controllers control_targets].each do |association|
+      define_method(association) do
+        @object.public_send(association).select { |agent| agent.user_id == @object.user_id }
+      end
+    end
 
     METHODS.each { |attr|
       define_method(attr) {

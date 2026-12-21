@@ -1268,6 +1268,14 @@ describe Agent::Drop do
     expect(interpolate(t, @efa)).to eq('0: ')
   end
 
+  it 'exposes only associations owned by the Agent user' do
+    foreign_agent = agents(:jane_weather_agent)
+    %i[sources receivers controllers control_targets].each do |association|
+      @efa.public_send("#{association}=", [foreign_agent, @wsa1])
+      expect(interpolate("{{ agent.#{association} | map: 'name' | join: ',' }}", @efa)).to eq(@wsa1.name)
+    end
+  end
+
   it 'should have .working' do
     allow(@wsa1).to receive(:working?) { false }
     allow(@wsa2).to receive(:working?) { true }
