@@ -4,6 +4,10 @@ This guide covers changes that may require configuration or data migration when 
 
 Before a database upgrade or column conversion, back up the database and plan a maintenance window with Huginn's web, scheduler, and worker processes stopped.  Keep the previous application version and a restorable database backup together.
 
+## JqAgent module loading
+
+JqAgent filters can no longer load modules or read local JSON files using jq's module system.  Inline the required functions and pass data to the filter through the Agent's `variables` option or Event payloads.  If `USE_JQ` was enabled for untrusted users, rotate any secrets stored in JSON files readable by the Huginn process.
+
 ## Web responses from Agents owned by non-admin users
 
 By default, only Agents owned by administrators can serve active content such as HTML, use the `Refresh` header, or redirect to another origin.  The policy applies to Agent web endpoints, including Webhook and Liquid Output Agents, and uses the Agent owner's role even for requests made without a login.

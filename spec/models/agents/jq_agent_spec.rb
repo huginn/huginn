@@ -74,6 +74,37 @@ describe Agents::JqAgent do
   describe '#receive' do
     let!(:event) { create_event({ name: 'foo', numbers: [1, 2, 3, 4] }) }
 
+    it 'does not load modules from the filesystem after Liquid interpolation' do
+      Dir.mktmpdir do |directory|
+        File.write(File.join(directory, 'data.json'), '{"secret":"test"}')
+        File.write(File.join(directory, 'data.jq'), 'def data: {secret: "test"};')
+        search = JSON.dump(directory)
+        filters = [
+          "import \"data\" as $data {search:#{search}}; $data[0]",
+          "module {}; # comment\ninclude \"data\" {search:#{search}}; data"
+        ]
+        agent.update!(options: { filter: '{{ filter }}' })
+
+        filters.each do |filter|
+          input = create_event(filter: filter)
+          expect { agent.receive([input]) }.not_to change(Event, :count)
+          expect(agent.logs.first.message).to include('Error output from jq')
+        end
+      end
+    end
+
+    it 'supports jq definitions and fields named import or include' do
+      agent.update!(options: { filter: 'def transform: {import: .name, include: "include"}; transform' })
+      expect { agent.receive([event]) }.to change(Event, :count).by(1)
+      expect(agent.events.last.payload).to eq('import' => 'foo', 'include' => 'include')
+    end
+
+    it 'disables runtime module metadata lookup' do
+      agent.update!(options: { filter: '"data" | modulemeta' })
+      expect { agent.receive([event]) }.not_to change(Event, :count)
+      expect(agent.logs.first.message).to include('Module loading is disabled')
+    end
+
     ['env', '$ENV'].each do |filter|
       it "does not expose the server environment through #{filter}" do
         original = ENV['JQ_AGENT_TEST_SECRET']
