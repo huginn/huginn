@@ -1,0 +1,8 @@
+{
+  "image": "ghcr.io/huginn/huginn-single-process",
+  "date": "2026-12-22",
+  "downloads": 376,
+  "source": "https://github.com/huginn/huginn/pkgs/container/huginn-single-process",
+  "observed_at": "2026-12-22T17:51:52.745269Z",
+  "provisional": true
+}
