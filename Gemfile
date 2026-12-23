@@ -93,6 +93,7 @@ gem 'pirate_weather_forecast_ruby'
 gem 'ace-rails-ap'
 gem 'bootsnap', require: false
 gem 'bootstrap-kaminari-views'
+gem 'brotli' # lets faraday-gzip decode Brotli responses
 gem 'daemons'
 gem 'delayed_job'
 gem 'delayed_job_active_record'
