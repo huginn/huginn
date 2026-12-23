@@ -21,7 +21,7 @@ module Agents
 
       Your webhook URL will look like: `https://hooks.slack.com/services/some/random/characters`
 
-      Once the webhook has been configured, it can be used to post to other channels or direct to team members. To send a private message to team member, use their @username as the channel. Messages can be formatted using [Liquid](https://github.com/huginn/huginn/wiki/Formatting-Events-using-Liquid).
+      Set `channel` to post somewhere other than the webhook's default channel, or leave it blank to use the default. Webhooks that belong to a Slack app always post to the channel chosen when they were installed. To send a private message to team member, use their @username as the channel. Messages can be formatted using [Liquid](https://github.com/huginn/huginn/wiki/Formatting-Events-using-Liquid).
 
       Finally, you can set a custom icon for this webhook in `icon`, either as [emoji](http://www.emoji-cheat-sheet.com) or an URL to an image. Leaving this field blank will use the default icon for a webhook.
     MD
@@ -41,8 +41,6 @@ module Agents
           (options['auth_token'].present? && options['team_name'].present?)  # compatibility
         errors.add(:base, "webhook_url is required")
       end
-
-      errors.add(:base, "channel is required") unless options['channel'].present?
     end
 
     def working?
@@ -80,6 +78,7 @@ module Agents
       incoming_events.each do |event|
         opts = interpolated(event)
         slack_opts = filter_options(opts)
+        slack_opts.delete(:channel) if slack_opts[:channel].blank?
         if opts[:icon].present?
           if /^:/.match(opts[:icon])
             slack_opts[:icon_emoji] = opts[:icon]

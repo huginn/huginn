@@ -32,9 +32,11 @@ describe Agents::SlackAgent do
       expect(@checker).not_to be_valid
     end
 
-    it "should require a channel" do
-      @checker.options['channel'] = nil
-      expect(@checker).not_to be_valid
+    it "should not require a channel" do
+      @checker.options['channel'] = ''
+      expect(@checker).to be_valid
+      @checker.options.delete('channel')
+      expect(@checker).to be_valid
     end
 
     it "should allow an icon" do
@@ -67,6 +69,17 @@ describe Agents::SlackAgent do
                       )
 
       expect { @checker.receive([@event]) }.not_to raise_error
+    end
+
+    it "leaves out a blank channel so that the webhook's default channel is used" do
+      @checker.options['channel'] = ''
+      stub = stub_request(:post, @valid_params['webhook_url']).with { |request|
+        payload = JSON.parse(URI.decode_www_form(request.body).to_h['payload'])
+        payload['text'] == @event.payload[:message] && !payload.key?('channel')
+      }
+
+      @checker.receive([@event])
+      expect(stub).to have_been_requested
     end
 
     it "sends notifications through OUTBOUND_PROXY when configured" do
