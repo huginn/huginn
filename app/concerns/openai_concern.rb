@@ -151,6 +151,8 @@ module OpenaiConcern
         builder.response :follow_redirects, callback: method(:strip_openai_authorization_on_cross_origin_redirect)
       end
 
+      builder.use Faraday::Request::HttpOnly
+
       if multipart
         builder.request :multipart
         builder.request :url_encoded

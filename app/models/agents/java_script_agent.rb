@@ -360,6 +360,7 @@ module Agents
           b.proxy = proxy
         end
         b.use ConditionalFollowRedirects
+        b.use Faraday::Request::HttpOnly
         b.request :gzip
         b.adapter :typhoeus
       }
