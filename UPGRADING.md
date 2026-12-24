@@ -4,6 +4,16 @@ This guide covers changes that may require configuration or data migration when 
 
 Before a database upgrade or column conversion, back up the database and plan a maintenance window with Huginn's web, scheduler, and worker processes stopped.  Keep the previous application version and a restorable database backup together.
 
+## Security upgrade for shared installations
+
+The migration removes cross-user Agent links and Scenario memberships.  It clears missing or unauthorized OAuth Service bindings and disables the affected Agents.  After upgrading, reconnect those Agents to an authorized Service before enabling them again.
+
+WebhookAgent no longer captures `Authorization`, `Cookie`, `Proxy-Authorization`, `Referer`, `X-Auth-Request-Access-Token`, `X-CSRF-Token`, or `X-Forwarded-Access-Token`.  Configure any authentication proxy to strip deployment-specific credential headers before forwarding webhook requests to Huginn.
+
+If untrusted users could configure WebhookAgents on the instance, rotate `APP_SECRET_TOKEN` consistently across all Huginn processes to invalidate existing sessions.  Review existing webhook events for captured credentials and revoke or rotate any credentials you find.  Rotating `APP_SECRET_TOKEN` also invalidates existing signed file pointers.  Re-emit file pointers still needed by Agents that require signatures.
+
+TwilioAgent rejects pending call URLs created with the previous tokens.  Send the events again if those calls still need to be delivered.
+
 ## JqAgent module loading
 
 JqAgent filters can no longer load modules or read local JSON files using jq's module system.  Inline the required functions and pass data to the filter through the Agent's `variables` option or Event payloads.  If `USE_JQ` was enabled for untrusted users, rotate any secrets stored in JSON files readable by the Huginn process.
