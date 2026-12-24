@@ -4,8 +4,8 @@ $(function () {
     setTimeout(() => $(".flash").slideUp(() => $(".flash").remove()), 5000);
   }
 
-  // Help popovers
-  $(".hover-help").popover({ trigger: "hover", html: true });
+  // Sanitized Markdown can carry the class but cannot supply data-content.
+  $(".hover-help[data-content]").popover({ trigger: "hover", html: true });
 
   // Pressing '/' selects the search box.
   $("body").on("keypress", function (e) {
