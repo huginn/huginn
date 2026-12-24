@@ -72,7 +72,8 @@ class Agent < ActiveRecord::Base
   has_many :links_as_receiver, dependent: :delete_all, foreign_key: "receiver_id", class_name: "Link",
                                inverse_of: :receiver
   has_many :sources, through: :links_as_receiver, class_name: "Agent", inverse_of: :receivers
-  has_many :received_events, -> { order("events.id desc") }, through: :sources, class_name: "Event", source: :events
+  has_many :received_events, ->(agent) { from_agents_owned_by(agent.user_id).order("events.id desc") },
+            through: :sources, class_name: "Event", source: :events
   has_many :receivers, through: :links_as_source, class_name: "Agent", inverse_of: :sources
   has_many :control_links_as_controller, dependent: :delete_all, foreign_key: 'controller_id',
                                          class_name: 'ControlLink', inverse_of: :controller
@@ -97,6 +98,11 @@ class Agent < ActiveRecord::Base
 
   def short_type
     type.demodulize
+  end
+
+  def service
+    record = super
+    record if record&.available_to?(user_id)
   end
 
   def self.with_execution_lock(agent_id)
@@ -324,9 +330,12 @@ class Agent < ActiveRecord::Base
   end
 
   def validate_service_ownership
-    return if service.nil? || service.global? || service.user_id == user_id
-
-    errors.add(:service, "must be owned by you")
+    record = association(:service).reader
+    if record
+      errors.add(:service, "must be owned by you") unless record.available_to?(user_id)
+    elsif service_id.present?
+      errors.add(:service, :blank)
+    end
   end
 
   def validate_schedule
@@ -454,7 +463,7 @@ class Agent < ActiveRecord::Base
 
           all
             .joins("JOIN links ON (links.receiver_id = agents.id)")
-            .joins("JOIN agents AS sources ON (links.source_id = sources.id)")
+            .joins("JOIN agents AS sources ON (links.source_id = sources.id AND sources.user_id = agents.user_id)")
             .joins("JOIN events ON (events.agent_id = sources.id AND events.id > links.event_id_at_creation)")
             .where("NOT agents.disabled AND NOT agents.deactivated AND (agents.last_checked_event_id IS NULL OR events.id > agents.last_checked_event_id)")
             .pluck("agents.id", "sources.type", "agents.type", "events.id")

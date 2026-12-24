@@ -5,8 +5,9 @@ module LiquidInterpolatable
 
   def valid?(context = nil)
     super
-  rescue Liquid::Error
-    errors.empty?
+  rescue Liquid::Error => e
+    errors.add(:options, "has an error with Liquid templating: #{e.message}")
+    false
   end
 
   def validate_interpolation

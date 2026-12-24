@@ -51,7 +51,7 @@ describe Agents::JavaScriptAgent do
         @agent.options['expected_receive_period_in_days'] = 1
         @agent.save!
         expect(@agent).not_to be_working
-        Agents::JavaScriptAgent.async_receive @agent.id, [events(:bob_website_agent_event).id]
+        Agents::JavaScriptAgent.async_receive @agent.id, [events(:jane_website_agent_event).id]
         expect(@agent.reload).to be_working
         two_days_from_now = 2.days.from_now
         allow(Time).to receive(:now) { two_days_from_now }

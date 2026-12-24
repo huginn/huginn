@@ -38,6 +38,16 @@ describe Agents::PushbulletAgent do
       expect(@checker).not_to be_valid
     end
 
+    it "does not provision a device when source ownership validation fails" do
+      agent = users(:jane).agents.build(type: described_class.name, name: 'Push notifications',
+                                      options: @valid_params.merge('device_id' => nil))
+      agent.sources << agents(:bob_weather_agent)
+
+      expect(agent).not_to receive(:create_device)
+      expect(agent).not_to be_valid
+      expect(agent.errors[:sources]).to include('must be owned by you')
+    end
+
     it "should require fields based on the type" do
       @checker.options['type'] = 'address'
       @checker.options['address'] = nil
