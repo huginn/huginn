@@ -8,6 +8,9 @@ module Agents
 
     gem_dependency_check { defined?(Twilio) }
 
+    CALL_SECRET_BYTES = 16
+    CALL_SECRET_FORMAT = /\A[0-9a-f]{#{CALL_SECRET_BYTES * 2}}\z/
+
     description <<~MD
       The Twilio Agent receives and collects events and sends them via text message (up to 160 characters) or gives you a call when scheduled.
 
@@ -57,7 +60,7 @@ module Agents
         message = (event.payload['message'].presence || event.payload['text'].presence || event.payload['sms'].presence).to_s
         if message.present?
           if boolify(interpolated['receive_call'])
-            secret = SecureRandom.hex 3
+            secret = SecureRandom.hex(CALL_SECRET_BYTES)
             memory['pending_calls'][secret] = message
             make_call secret
           end
@@ -91,13 +94,14 @@ module Agents
     end
 
     def receive_web_request(params, method, format)
-      if memory['pending_calls'].has_key? params['secret']
-        response = Twilio::TwiML::VoiceResponse.new { |r|
-          r.say(message: memory['pending_calls'][params['secret']], voice: 'woman')
-        }
-        memory['pending_calls'].delete params['secret']
-        [response.to_s, 200]
-      end
+      secret = params['secret']
+      return unless secret.is_a?(String) && CALL_SECRET_FORMAT.match?(secret)
+
+      message = memory['pending_calls']&.delete(secret)
+      return unless message
+
+      response = Twilio::TwiML::VoiceResponse.new { |r| r.say(message: message, voice: 'woman') }
+      [response.to_s, 200]
     end
 
     def client
