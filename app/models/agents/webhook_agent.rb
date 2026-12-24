@@ -6,6 +6,16 @@ module Agents
     cannot_be_scheduled!
     cannot_receive_events!
 
+    EXCLUDED_EVENT_HEADERS = %w[
+      HTTP_AUTHORIZATION
+      HTTP_COOKIE
+      HTTP_PROXY_AUTHORIZATION
+      HTTP_REFERER
+      HTTP_X_AUTH_REQUEST_ACCESS_TOKEN
+      HTTP_X_CSRF_TOKEN
+      HTTP_X_FORWARDED_ACCESS_TOKEN
+    ].freeze
+
     description do
       <<~MD
         The Webhook Agent will create events by receiving webhooks from any source. In order to create events with this agent, make a POST request to:
@@ -26,6 +36,8 @@ module Agents
           used as the Event payload.  Set to `$` to return the entire message.
           If `payload_path` points to an array, Events will be created for each element.
         * `event_headers` - Comma-separated list of HTTP headers your agent will include in the payload.
+          Events always exclude `Authorization`, `Cookie`, `Proxy-Authorization`, `Referer`,
+          `X-Auth-Request-Access-Token`, `X-CSRF-Token`, and `X-Forwarded-Access-Token`.
         * `event_headers_key` - The key to use to store all the headers received
         * `verbs` - Comma-separated list of http verbs your agent will accept.
           For example, "post,get" will enable POST and GET requests. Defaults
@@ -70,6 +82,8 @@ module Agents
 
       method = request.method_symbol.to_s
       headers = request.headers.each_with_object({}) { |(name, value), hash|
+        next if EXCLUDED_EVENT_HEADERS.include?(name)
+
         case name
         when /\AHTTP_([A-Z0-9_]+)\z/
           hash[$1.tr('_', '-').gsub(/[^-]+/, &:capitalize)] = value
