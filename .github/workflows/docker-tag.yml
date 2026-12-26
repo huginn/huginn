@@ -119,16 +119,28 @@ jobs:
         working-directory: docker-specs
         run: bundle install --jobs 4 --retry 3
 
-      - name: Set up Chrome
-        id: chrome
-        uses: browser-actions/setup-chrome@v2.2.0
-        with:
-          install-dependencies: true
+      - name: Install Google Chrome on arm64
+        if: matrix.arch == 'arm64'
+        run: |
+          set -euo pipefail
+          # The packaged browser uses the Chrome sandbox profile on Ubuntu.
+          curl -fsSL https://dl.google.com/linux/linux_signing_key.pub |
+            gpg --batch --dearmor > "$RUNNER_TEMP/google-chrome.gpg"
+          sudo install -m 0644 "$RUNNER_TEMP/google-chrome.gpg" /usr/share/keyrings/huginn-google-chrome.gpg
+          printf '%s\n' 'deb [arch=arm64 signed-by=/usr/share/keyrings/huginn-google-chrome.gpg] https://dl.google.com/linux/chrome/deb/ stable main' |
+            sudo tee /etc/apt/sources.list.d/huginn-google-chrome.list >/dev/null
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends google-chrome-stable
+          echo 'BROWSER_PATH=/usr/bin/google-chrome-stable' >> "$GITHUB_ENV"
+
+      - name: Check browser startup
+        working-directory: docker-specs
+        run: |
+          bundle exec ruby -rferrum -e 'Ferrum::Browser.new(logger: STDERR).quit'
 
       - name: Run Docker specs
         working-directory: docker-specs
         env:
-          BROWSER_PATH: ${{ steps.chrome.outputs.chrome-path }}
           HUGINN_MULTI_IMAGE: ghcr.io/huginn/huginn@${{ needs.resolve-docker-images.outputs.ghcr_multi }}
           HUGINN_SINGLE_IMAGE: ghcr.io/huginn/huginn-single-process@${{ needs.resolve-docker-images.outputs.ghcr_single }}
         run: bundle exec rake
