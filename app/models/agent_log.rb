@@ -13,7 +13,10 @@ class AgentLog < ActiveRecord::Base
   before_save :truncate_message
 
   def self.log_for_agent(agent, message, options = {})
-    puts "Agent##{agent.id}: #{message}" unless Rails.env.test?
+    unless Rails.env.test?
+      level = options.stringify_keys['level'].to_s.to_i >= 4 ? 'error' : 'info'
+      puts "Agent##{agent.id} [#{level}]: #{message}"
+    end
 
     log = agent.logs.create! options.merge(message:)
     if agent.logs.count > log_length
