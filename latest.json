@@ -1,12 +1,11 @@
 {
   "schema_version": 1,
-  "collected_at": "2026-12-25T17:51:35.880102Z",
+  "collected_at": "2026-12-26T17:51:55.663438Z",
   "images": {
     "ghcr.io/huginn/huginn": {
-      "count": 1318646,
+      "count": 1322621,
       "source": "https://github.com/huginn/huginn/pkgs/container/huginn",
       "daily_downloads": {
-        "2026-11-26": 2255,
         "2026-11-27": 2306,
         "2026-11-28": 2421,
         "2026-11-29": 3458,
@@ -35,14 +34,14 @@
         "2026-12-22": 2443,
         "2026-12-23": 2902,
         "2026-12-24": 3676,
-        "2026-12-25": 3045
+        "2026-12-25": 3875,
+        "2026-12-26": 3145
       }
     },
     "ghcr.io/huginn/huginn-single-process": {
-      "count": 162459,
+      "count": 163538,
       "source": "https://github.com/huginn/huginn/pkgs/container/huginn-single-process",
       "daily_downloads": {
-        "2026-11-26": 458,
         "2026-11-27": 447,
         "2026-11-28": 458,
         "2026-11-29": 481,
@@ -71,14 +70,14 @@
         "2026-12-22": 469,
         "2026-12-23": 518,
         "2026-12-24": 643,
-        "2026-12-25": 385
+        "2026-12-25": 644,
+        "2026-12-26": 820
       }
     },
     "ghcr.io/huginn/huginn-test": {
-      "count": 3239,
+      "count": 3241,
       "source": "https://github.com/huginn/huginn/pkgs/container/huginn-test",
       "daily_downloads": {
-        "2026-11-26": 0,
         "2026-11-27": 0,
         "2026-11-28": 0,
         "2026-11-29": 0,
@@ -107,15 +106,16 @@
         "2026-12-22": 0,
         "2026-12-23": 0,
         "2026-12-24": 0,
-        "2026-12-25": 0
+        "2026-12-25": 0,
+        "2026-12-26": 2
       }
     },
     "docker.io/huginn/huginn": {
-      "count": 20478101,
+      "count": 20479903,
       "source": "https://hub.docker.com/v2/namespaces/huginn/repositories/huginn"
     },
     "docker.io/huginn/huginn-single-process": {
-      "count": 12861337,
+      "count": 12862419,
       "source": "https://hub.docker.com/v2/namespaces/huginn/repositories/huginn-single-process"
     }
   }
