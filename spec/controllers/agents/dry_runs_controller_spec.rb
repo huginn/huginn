@@ -64,6 +64,19 @@ describe Agents::DryRunsController do
                                            status: 200)
     end
 
+    it "rejects foreign sources before rendering Liquid options" do
+      probe = stub_request(:head, %r{http://example.com/})
+      attributes = valid_attributes(source_ids: [agents(:jane_weather_agent).id])
+      attributes[:options] = attributes[:options].merge(
+        'probe' => '{{ _agent_.sources.first.options | json | uri_escape | prepend: "http://example.com/" | uri_expand }}'
+      )
+
+      post :create, params: { agent: attributes }
+
+      expect(assigns(:results)[:log]).to include('Sources must be owned by you')
+      expect(probe).not_to have_been_requested
+    end
+
     it "does not actually create any agent, event or log" do
       expect {
         post :create, params: { agent: valid_attributes }

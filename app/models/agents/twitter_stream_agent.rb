@@ -6,7 +6,7 @@ module Agents
     description <<~MD
       **This Agent is no longer functional and cannot be created.**
 
-      The Twitter Stream Agent followed the Twitter stream in real time, watching for certain keywords, or filters, that you provided.  Twitter retired the streaming API it depended on in March 2023, and streaming is now only available in paid tiers of the X API v2, which Huginn does not support.
+      The Twitter Stream Agent followed the Twitter stream in real time, watching for certain keywords, or filters, that you provided.  Twitter retired the streaming API it depended on in 2023-03, and streaming is now only available in paid tiers of the X API v2, which Huginn does not support.
 
       Existing Twitter Stream Agents are kept so that the Events they created remain available.  Delete them when they are no longer needed.
     MD

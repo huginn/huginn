@@ -141,6 +141,7 @@ class ScenarioImport
       open_timeout: NetworkTimeout.open_timeout(FETCH_TIMEOUT),
     }) { |builder|
       builder.response :follow_redirects
+      builder.use Faraday::Request::HttpOnly
       builder.response :raise_error
       builder.use Faraday::Response::SizeLimit, limit: MAX_FETCH_SIZE
     }.get(url).body.force_encoding(Encoding::UTF_8)

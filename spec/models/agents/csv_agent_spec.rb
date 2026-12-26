@@ -200,6 +200,36 @@ describe Agents::CsvAgent do
         expect(Event.last.payload).to eq('data' => "\"value2\",\"value3\"\n")
       end
 
+      it "leaves the columns of use_fields empty for fields an event does not have" do
+        @checker.options['use_fields'] = 'key, key2, key3'
+        event = Event.new(payload: { 'data' => {'key' => 'value', 'key2' => 'value2', 'key3' => 'value3'} })
+        event2 = Event.new(payload: { 'data' => {'key' => '2value', 'key3' => '2value3'} })
+        expect { @checker.receive([event, event2])}.to change(Event, :count).by(1)
+        expect(Event.last.payload).to eq('data' => "\"key\",\"key2\",\"key3\"\n\"value\",\"value2\",\"value3\"\n\"2value\",\"\",\"2value3\"\n")
+      end
+
+      it "writes values under their headers when events list the fields in a different order" do
+        event = Event.new(payload: { 'data' => {'key' => 'value', 'key2' => 'value2'} })
+        event2 = Event.new(payload: { 'data' => {'key2' => '2value2', 'key' => '2value'} })
+        expect { @checker.receive([event, event2])}.to change(Event, :count).by(1)
+        expect(Event.last.payload).to eq('data' => "\"key\",\"key2\"\n\"value\",\"value2\"\n\"2value\",\"2value2\"\n")
+      end
+
+      it "adds a column for fields that only appear in later events" do
+        event = Event.new(payload: { 'data' => {'key' => 'value', 'key3' => 'value3'} })
+        event2 = Event.new(payload: { 'data' => {'key' => '2value', 'key2' => '2value2', 'key3' => '2value3'} })
+        expect { @checker.receive([event, event2])}.to change(Event, :count).by(1)
+        expect(Event.last.payload).to eq('data' => "\"key\",\"key3\",\"key2\"\n\"value\",\"value3\",\"\"\n\"2value\",\"2value3\",\"2value2\"\n")
+      end
+
+      it "keeps the columns aligned when with_header is false" do
+        @checker.options['with_header'] = 'false'
+        event = Event.new(payload: { 'data' => {'key' => 'value', 'key2' => 'value2', 'key3' => 'value3'} })
+        event2 = Event.new(payload: { 'data' => {'key' => '2value', 'key3' => '2value3'} })
+        expect { @checker.receive([event, event2])}.to change(Event, :count).by(1)
+        expect(Event.last.payload).to eq('data' => "\"value\",\"value2\",\"value3\"\n\"2value\",\"\",\"2value3\"\n")
+      end
+
       context "arrays" do
         it "does not write a header" do
           @checker.options['with_header'] = 'false'

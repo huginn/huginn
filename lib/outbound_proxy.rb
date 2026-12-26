@@ -25,6 +25,15 @@ module OutboundProxy
     proxy_url("AGENT_PROXY")
   end
 
+  def agent_request_url(use_agent_proxy)
+    if (proxy = url)
+      return proxy
+    end
+    return unless use_agent_proxy == true || use_agent_proxy == "true"
+
+    agent_url or raise ConfigurationError, "use_agent_proxy requires AGENT_PROXY"
+  end
+
   def proxy_url(variable)
     value = ENV[variable].presence or return nil
 

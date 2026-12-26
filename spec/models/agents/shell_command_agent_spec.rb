@@ -57,6 +57,13 @@ describe Agents::ShellCommandAgent do
       @checker.options[:path] = '/'
       expect(@checker).to be_valid
     end
+
+    it "does not access the filesystem when insecure agents are disabled" do
+      allow(Agents::ShellCommandAgent).to receive(:should_run?).and_return(false)
+      @checker.options[:path] = '/missing-directory'
+      expect(File).not_to receive(:directory?).with('/missing-directory')
+      expect(@checker).to be_valid
+    end
   end
 
   describe "#working?" do

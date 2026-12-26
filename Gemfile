@@ -64,10 +64,10 @@ gem 'listen', require: false
 gem 'mqtt'
 
 # PDFInfoAgent
-gem 'pdf-reader'
+gem 'pdf-reader', '>= 2.17.0'
 
 # S3Agent
-gem 'aws-sdk-s3', '~> 1', '>= 1.245.2'
+gem 'aws-sdk-s3', '~> 1', '>= 1.247.0'
 
 # SlackAgent
 gem 'slack-notifier'
@@ -91,7 +91,7 @@ gem 'pirate_weather_forecast_ruby'
 
 # Common gems
 gem 'ace-rails-ap'
-gem 'bootsnap', require: false
+gem 'bootsnap', '>= 1.27.1', require: false
 gem 'bootstrap-kaminari-views'
 gem 'daemons'
 gem 'delayed_job'
@@ -124,13 +124,13 @@ gem 'logger'
 gem 'loofah', '~> 2.25', '>= 2.25.3'
 gem 'mail', '>= 2.9.1'
 gem 'mime-types', require: 'mime/types'
-gem 'mini_magick', '>= 5.4.0'
+gem 'mini_magick', '>= 5.4.1'
 gem 'multi_xml'
-gem 'nokogiri', '>= 1.19.7'
+gem 'nokogiri', '>= 1.19.8'
 gem 'omniauth'
-gem 'omniauth-rails_csrf_protection', '~> 2.0'
+gem 'omniauth-rails_csrf_protection', '~> 2.0', '>= 2.0.1'
 gem 'ostruct'
-gem 'puma'
+gem 'puma', '>= 8.2.1'
 gem "rails", "~> 8.1.4", ">= 8.1.4.1"
 gem 'rails-html-sanitizer', '~> 1.7', '>= 1.7.2'
 gem 'rufus-scheduler', '~> 3.9', '>= 3.9.2', require: false
@@ -203,7 +203,7 @@ ENV['DATABASE_ADAPTER'] ||=
   end
 
 if_true(ENV['DATABASE_ADAPTER'].strip == 'postgresql') do
-  gem 'pg', '~> 1.7'
+  gem 'pg', '~> 1.7', '>= 1.7.1'
 end
 
 if_true(ENV['DATABASE_ADAPTER'].strip == 'mysql2') do

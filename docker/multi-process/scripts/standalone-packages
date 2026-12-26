@@ -4,7 +4,8 @@ set -e
 export DEBIAN_FRONTEND=noninteractive
 
 apt-get update
-apt-get install -y gnupg python3-pip supervisor libaio1t64 libnuma1 libncurses6 libtirpc3t64 xz-utils &&
+apt-get install -y --no-install-recommends gnupg python3-pip python3-setuptools python3-wheel supervisor \
+  libaio1t64 libnuma1 libncurses6 libtirpc3t64 xz-utils &&
   apt-get -y clean
 
 # Oracle's APT repository does not provide arm64 packages.  Use the signed
@@ -34,8 +35,7 @@ for program in mysql mysqladmin mysqlbinlog mysqlcheck mysqld mysqld_safe mysqld
   ln -s "/opt/mysql/bin/$program" "/usr/local/bin/$program"
 done
 # Ubuntu renamed libaio for the time64 transition; MySQL uses the old SONAME.
-multiarch="$(dpkg-architecture -qDEB_HOST_MULTIARCH)"
-ln -s "libaio.so.1t64" "/usr/lib/$multiarch/libaio.so.1"
+ln -s "libaio.so.1t64" "/usr/lib/${mysql_arch}-linux-gnu/libaio.so.1"
 mysqld --version
 mkdir -p /etc/mysql/conf.d /etc/mysql/mysql.conf.d /var/lib/mysql
 cat > /etc/my.cnf << 'EOF'
@@ -50,7 +50,9 @@ mysqlx-socket = /app/tmp/sockets/mysqlx.sock
 EOF
 
 # Install the plugin for the distribution's Supervisor inside this image.
-pip install --break-system-packages git+https://github.com/coderanger/supervisor-stdout
+SUPERVISOR_STDOUT_COMMIT=973ba19967cdaf46d9c1634d1675fc65b9574f6e
+pip install --break-system-packages --no-build-isolation --no-deps --no-cache-dir \
+  "git+https://github.com/coderanger/supervisor-stdout@${SUPERVISOR_STDOUT_COMMIT}"
 rm -rf /var/lib/apt/lists/*
 rm -rf /usr/share/doc/
 rm -rf /usr/share/man/

@@ -200,5 +200,19 @@ describe Agents::KeyValueStoreAgent do
     it "can refer to the storage" do
       expect(target_agent.interpolated[:url]).to eq "https://example.com/baz"
     end
+
+    it "does not render options when assigning a controller belonging to another user" do
+      foreign_target = agents(:bob_website_agent)
+      probe = stub_request(:head, %r{http://example.com/})
+      foreign_target.assign_attributes(
+        controller_ids: [agent.id],
+        options: foreign_target.options.merge('probe' => '{{ kvs | json | uri_escape | prepend: "http://example.com/" | uri_expand }}')
+      )
+
+      expect(foreign_target).not_to be_valid
+      expect(foreign_target.errors[:controllers]).to include('must be owned by you')
+      expect(probe).not_to have_been_requested
+      expect(foreign_target.interpolate_string('{{ kvs }}')).to eq('')
+    end
   end
 end

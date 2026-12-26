@@ -61,7 +61,7 @@ jobs:
           --health-retries 3
     steps:
       - name: Harden Runner
-        uses: step-security/harden-runner@v2.23.0
+        uses: step-security/harden-runner@v2.24.0
         with:
           egress-policy: audit
 
@@ -70,7 +70,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up Ruby
-        uses: ruby/setup-ruby@v1.345.0
+        uses: ruby/setup-ruby@v1.349.0
         with:
           rubygems: latest
           bundler: latest
@@ -104,7 +104,7 @@ jobs:
       pull-requests: write
     steps:
       - name: Harden Runner
-        uses: step-security/harden-runner@v2.23.0
+        uses: step-security/harden-runner@v2.24.0
         with:
           egress-policy: audit
 
@@ -143,7 +143,7 @@ jobs:
       cancel-in-progress: false
     steps:
       - name: Harden Runner
-        uses: step-security/harden-runner@v2.23.0
+        uses: step-security/harden-runner@v2.24.0
         with:
           egress-policy: audit
 
@@ -200,7 +200,7 @@ jobs:
       DOCKERFILE: docker/${{ contains(matrix.docker_image, 'single-process') && 'single-process' || 'multi-process' }}/Dockerfile
     steps:
       - name: Harden Runner
-        uses: step-security/harden-runner@v2.23.0
+        uses: step-security/harden-runner@v2.24.0
         with:
           egress-policy: audit
 
@@ -227,6 +227,8 @@ jobs:
           file: ${{ env.DOCKERFILE }}
           platforms: linux/${{ matrix.arch }}
           push: ${{ github.event_name == 'push' && github.ref_name == 'master' }}
+          sbom: true
+          provenance: true
           outputs: ${{ github.event_name == 'push' && github.ref_name == 'master' && format('type=image,name={0},push-by-digest=true,name-canonical=true', env.DOCKER_IMAGE) || '' }}
           cache-from: type=gha,scope=${{ matrix.docker_image }}-${{ matrix.arch }}
           cache-to: type=gha,mode=max,scope=${{ matrix.docker_image }}-${{ matrix.arch }}
@@ -259,7 +261,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - name: Harden Runner
-        uses: step-security/harden-runner@v2.23.0
+        uses: step-security/harden-runner@v2.24.0
         with:
           egress-policy: audit
 
@@ -280,6 +282,9 @@ jobs:
       name: ghcr/${{ matrix.docker_image }}/master
       url: https://github.com/huginn/huginn/pkgs/container/${{ matrix.docker_image == 'huginn/huginn' && 'huginn' || 'huginn-single-process' }}
     permissions:
+      attestations: write
+      contents: read
+      id-token: write
       packages: write
     strategy:
       fail-fast: false
@@ -291,9 +296,13 @@ jobs:
       DOCKER_ARTIFACT_BASENAME: ${{ matrix.docker_image == 'huginn/huginn' && 'huginn' || 'huginn-single-process' }}
     steps:
       - name: Harden Runner
-        uses: step-security/harden-runner@v2.23.0
+        uses: step-security/harden-runner@v2.24.0
         with:
           egress-policy: audit
+
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Download digests
         uses: actions/download-artifact@v8.0.2
@@ -313,16 +322,38 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Create manifest list and push to GHCR
+        id: publish
         working-directory: /tmp/digests
         env:
           DOCKER_IMAGE: ghcr.io/${{ matrix.docker_image }}
         run: |
+          set -euo pipefail
           digests=(*)
           digests=("${digests[@]/#/$DOCKER_IMAGE@sha256:}")
+          metadata="$RUNNER_TEMP/ghcr-image.json"
           docker buildx imagetools create \
-            -t "$DOCKER_IMAGE:$GITHUB_REF_NAME" \
+            --metadata-file "$metadata" \
             -t "$DOCKER_IMAGE:$GITHUB_SHA" \
             "${digests[@]}"
+          digest="$(jq -er '."containerimage.descriptor".digest' "$metadata")"
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+
+      - name: Verify platform attestations
+        env:
+          IMAGE: ghcr.io/${{ matrix.docker_image }}@${{ steps.publish.outputs.digest }}
+        run: bash docker/scripts/verify-image "$IMAGE"
+
+      - name: Sign image provenance
+        uses: actions/attest@v4.2.2
+        with:
+          subject-name: ghcr.io/${{ matrix.docker_image }}
+          subject-digest: ${{ steps.publish.outputs.digest }}
+
+      - name: Tag verified image as master
+        env:
+          IMAGE: ghcr.io/${{ matrix.docker_image }}
+          DIGEST: ${{ steps.publish.outputs.digest }}
+        run: docker buildx imagetools create -t "$IMAGE:$GITHUB_REF_NAME" "$IMAGE@$DIGEST"
 
   push-dockerhub-images:
     name: docker-push-dockerhub-${{ matrix.docker_image }}
@@ -334,6 +365,9 @@ jobs:
       name: docker-hub/${{ matrix.docker_image }}/master
       url: https://hub.docker.com/r/${{ matrix.docker_image }}/tags
     permissions:
+      attestations: write
+      contents: read
+      id-token: write
       packages: read
     strategy:
       fail-fast: false
@@ -343,9 +377,13 @@ jobs:
           - huginn/huginn-single-process
     steps:
       - name: Harden Runner
-        uses: step-security/harden-runner@v2.23.0
+        uses: step-security/harden-runner@v2.24.0
         with:
           egress-policy: audit
+
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4.4.1
@@ -364,16 +402,41 @@ jobs:
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: Push to DockerHub with OUTDATED_DOCKER_REGISTRY flag
+        id: publish
         env:
           GHCR_IMAGE: ghcr.io/${{ matrix.docker_image }}
           DOCKERHUB_IMAGE: ${{ matrix.docker_image }}
         run: |
-          printf 'FROM %s\nENV OUTDATED_DOCKER_REGISTRY=true\n' "$GHCR_IMAGE:$GITHUB_SHA" | \
+          set -euo pipefail
+          base_digest="$(docker buildx imagetools inspect "$GHCR_IMAGE:$GITHUB_SHA" --format '{{json .Manifest}}' | jq -er .digest)"
+          metadata="$RUNNER_TEMP/dockerhub-image.json"
+          printf 'FROM %s\nENV OUTDATED_DOCKER_REGISTRY=true\n' "$GHCR_IMAGE@$base_digest" | \
           docker buildx build \
             --platform linux/amd64,linux/arm64 \
-            -t "$DOCKERHUB_IMAGE:$GITHUB_REF_NAME" \
+            --sbom=true \
+            --provenance=true \
+            --metadata-file "$metadata" \
             -t "$DOCKERHUB_IMAGE:$GITHUB_SHA" \
             --push -
+          digest="$(jq -er '."containerimage.digest"' "$metadata")"
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+
+      - name: Verify platform attestations
+        env:
+          IMAGE: docker.io/${{ matrix.docker_image }}@${{ steps.publish.outputs.digest }}
+        run: bash docker/scripts/verify-image "$IMAGE"
+
+      - name: Sign image provenance
+        uses: actions/attest@v4.2.2
+        with:
+          subject-name: docker.io/${{ matrix.docker_image }}
+          subject-digest: ${{ steps.publish.outputs.digest }}
+
+      - name: Tag verified image as master
+        env:
+          IMAGE: docker.io/${{ matrix.docker_image }}
+          DIGEST: ${{ steps.publish.outputs.digest }}
+        run: docker buildx imagetools create -t "$IMAGE:$GITHUB_REF_NAME" "$IMAGE@$DIGEST"
 
   build-test-image:
     name: docker-build-huginn/huginn-test
@@ -390,7 +453,7 @@ jobs:
       packages: write
     steps:
       - name: Harden Runner
-        uses: step-security/harden-runner@v2.23.0
+        uses: step-security/harden-runner@v2.24.0
         with:
           egress-policy: audit
 
@@ -408,12 +471,20 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Resolve the single-process base image
+        id: base
+        run: |
+          set -euo pipefail
+          image=ghcr.io/huginn/huginn-single-process
+          digest="$(docker buildx imagetools inspect "$image:$GITHUB_SHA" --format '{{json .Manifest}}' | jq -er .digest)"
+          echo "image=$image@$digest" >> "$GITHUB_OUTPUT"
+
       - name: Build and push test image
         uses: docker/build-push-action@v7.4.0
         with:
           context: .
           file: docker/test/Dockerfile
-          build-args: HUGINN_IMAGE=ghcr.io/huginn/huginn-single-process:${{ github.sha }}
+          build-args: HUGINN_IMAGE=${{ steps.base.outputs.image }}
           platforms: linux/amd64
           push: true
           tags: |
