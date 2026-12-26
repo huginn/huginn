@@ -15,21 +15,19 @@ module Agents
 
       #{'## Include `slack-notifier` in your Gemfile to use this Agent!' if dependencies_missing?}
 
-      To get started, you will first need to configure an incoming webhook.
+      [Set up an incoming webhook for a Slack app](https://docs.slack.dev/messaging/sending-messages-using-incoming-webhooks/) and paste its URL into `webhook_url`.
 
-      - Go to `https://my.slack.com/services/new/incoming-webhook`, choose a default channel and add the integration.
+      Leave `channel` blank to use the webhook's configured channel.  Slack app webhooks use the channel, username, and icon configured in Slack.  To post to another channel, create a separate webhook for that channel.
 
-      Your webhook URL will look like: `https://hooks.slack.com/services/some/random/characters`
+      With a legacy webhook that supports overrides, you can set `channel`, `username`, or `icon`.  The `icon` can be an emoji shortcode or an image URL.
 
-      Set `channel` to post somewhere other than the webhook's default channel, or leave it blank to use the default. Webhooks that belong to a Slack app always post to the channel chosen when they were installed. To send a private message to team member, use their @username as the channel. Messages can be formatted using [Liquid](https://github.com/huginn/huginn/wiki/Formatting-Events-using-Liquid).
-
-      Finally, you can set a custom icon for this webhook in `icon`, either as [emoji](http://www.emoji-cheat-sheet.com) or an URL to an image. Leaving this field blank will use the default icon for a webhook.
+      Use [Liquid](https://github.com/huginn/huginn/wiki/Formatting-Events-using-Liquid) to format messages.
     MD
 
     def default_options
       {
         'webhook_url' => 'https://hooks.slack.com/services/...',
-        'channel' => '#general',
+        'channel' => '',
         'username' => DEFAULT_USERNAME,
         'message' => "Hey there, It's Huginn",
         'icon' => '',
