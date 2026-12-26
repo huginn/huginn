@@ -38,7 +38,8 @@ class WebRequestsController < ApplicationController
     agent = user.agents.find_by_id(params[:agent_id])
     return render plain: 'agent not found', status: 404 unless agent
 
-    content, status, content_type, headers = agent.trigger_web_request(request)
+    # The Agent authenticates the request after acquiring its execution lock.
+    content, status, content_type, headers = agent.trigger_web_request(request, timeout_seconds: 0)
     headers.each { |name, value| response.headers[name] = value } if headers.present?
     status ||= 200
 
@@ -80,6 +81,8 @@ class WebRequestsController < ApplicationController
     else
       head(status)
     end
+  rescue WithAdvisoryLock::FailedToAcquireLock
+    render plain: "Agent is busy", status: :service_unavailable
   end
 
   # legacy

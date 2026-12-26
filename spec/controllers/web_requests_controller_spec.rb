@@ -52,6 +52,18 @@ describe WebRequestsController do
     expect(response).to be_successful
   end
 
+  it "returns service unavailable without waiting for a busy Agent" do
+    lock_name = "#{Agent::EXECUTION_LOCK_PREFIX}#{@agent.id}"
+    expect(Agents::WebRequestReceiverAgent).to receive(:with_advisory_lock!)
+      .with(lock_name, timeout_seconds: 0, disable_query_cache: true)
+      .and_raise(WithAdvisoryLock::FailedToAcquireLock.new(lock_name))
+
+    post :handle_request, params: { user_id: @agent.user_id, agent_id: @agent.id, secret: "my_secret" }
+
+    expect(response).to have_http_status(:service_unavailable)
+    expect(@agent.reload.last_web_request_at).to be_nil
+  end
+
   it "should pass through the received format" do
     get :handle_request, params: {:user_id => users(:bob).to_param, :agent_id => @agent.id, :secret => "my_secret", :key => "value", :another_key => "5"}, :format => :json
     @agent.reload
