@@ -8,6 +8,11 @@
   timezone: "Asia/Tokyo",
   schedule: ["after 9am and before 1pm on Saturday"],
   lockFileMaintenance: { enabled: false },
+  dockerfile: {
+    // The recommended preset otherwise ignores Dockerfiles under test/.
+    includePaths: ["docker/{multi-process,single-process,test}/Dockerfile"],
+    ignorePaths: [],
+  },
   customManagers: [
     {
       customType: "regex",
@@ -53,13 +58,28 @@
     },
     {
       customType: "regex",
-      description: "Update Ruby versions in Docker base images",
-      managerFilePatterns: ["/(^|/)docker/(multi|single)-process/Dockerfile$/"],
-      matchStrings: [
-        "FROM rubylang/ruby:(?<currentValue>\\d+\\.\\d+\\.\\d+)-\\S+",
-      ],
-      depNameTemplate: "ruby",
-      datasourceTemplate: "ruby-version",
+      description: "Update the Supervisor stdout plugin",
+      managerFilePatterns: ["/^docker/multi-process/scripts/standalone-packages$/"],
+      matchStrings: ["SUPERVISOR_STDOUT_COMMIT=(?<currentDigest>[0-9a-f]{40})"],
+      depNameTemplate: "https://github.com/coderanger/supervisor-stdout",
+      datasourceTemplate: "git-refs",
+      currentValueTemplate: "master",
+    },
+    {
+      customType: "regex",
+      description: "Update RubyGems in the Docker runtime",
+      managerFilePatterns: ["/^docker/scripts/prepare$/"],
+      matchStrings: ["RUBYGEMS_VERSION=(?<currentValue>\\d+\\.\\d+\\.\\d+)"],
+      depNameTemplate: "rubygems-update",
+      datasourceTemplate: "rubygems",
+    },
+    {
+      customType: "regex",
+      description: "Keep the npm launcher version aligned in CI and Docker",
+      managerFilePatterns: ["/^\\.github/workflows/ci\\.yml$/", "/^docker/(multi|single)-process/Dockerfile$/"],
+      matchStrings: ["--package=npm@(?<currentValue>\\d+\\.\\d+\\.\\d+)"],
+      depNameTemplate: "npm",
+      datasourceTemplate: "npm",
     },
   ],
   packageRules: [
@@ -89,9 +109,26 @@
       matchPackageNames: ["ruby", "ruby-version"],
     },
     {
+      matchManagers: ["dockerfile"],
+      matchFileNames: ["docker/{multi-process,single-process,test}/Dockerfile"],
+      matchPackageNames: ["golang", "rubylang/ruby", "node", "ghcr.io/jqlang/jq"],
+      pinDigests: true,
+    },
+    {
       matchDatasources: ["docker"],
       matchPackageNames: ["rubylang/ruby"],
-      enabled: false,
+      groupName: "Ruby",
+    },
+    {
+      matchDatasources: ["docker"],
+      matchPackageNames: ["rubylang/ruby"],
+      matchUpdateTypes: ["digest"],
+      groupName: "Ruby base image digest",
+    },
+    {
+      matchManagers: ["dockerfile"],
+      matchPackageNames: ["node"],
+      allowedVersions: "/^24\\./",
     },
     {
       // Keep CI runners on the Ubuntu release the Docker images are based on.

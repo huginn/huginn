@@ -1,7 +1,13 @@
 ARG HUGINN_IMAGE=ghcr.io/huginn/huginn-single-process:master
+FROM node:24.24.0-bookworm-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202 AS node-toolchain
 FROM ${HUGINN_IMAGE}
 
 USER 0
+
+COPY --from=node-toolchain /usr/local/bin/node /usr/local/bin/
+COPY --from=node-toolchain /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/npm
+COPY --chmod=755 docker/scripts/build-packages /scripts/
+RUN /scripts/build-packages
 
 # Require the eMudhra CA distrust update even when using an older HUGINN_IMAGE.
 RUN apt-get update && \

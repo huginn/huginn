@@ -1,0 +1,15 @@
+#!/bin/bash
+set -e
+
+export DEBIAN_FRONTEND=noninteractive
+
+apt-get update
+apt-get install -y --no-install-recommends build-essential \
+  zlib1g-dev libyaml-dev libssl-dev libgdbm-dev libreadline-dev \
+  libncurses-dev libffi-dev libxml2-dev libxslt-dev libcurl4-openssl-dev libicu-dev \
+  libmysqlclient-dev libpq-dev libsqlite3-dev
+apt-get clean
+rm -rf /var/lib/apt/lists/*
+
+ln -sf ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm
+ln -sf ../lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx
