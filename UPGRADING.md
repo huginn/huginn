@@ -4,6 +4,12 @@ This guide covers changes that may require configuration or data migration when 
 
 Before a database upgrade or column conversion, back up the database and plan a maintenance window with Huginn's web, scheduler, and worker processes stopped.  Keep the previous application version and a restorable database backup together.
 
+## CSV Agent column selection
+
+In `serialize` mode, CSV Agent uses the same columns for every row of JSON objects in a batch.  With `use_fields` unset, it includes every key found in the batch, in the order the keys first appear.  A key that occurs only in a later event now adds a column.  Missing values produce empty cells, including when `with_header` is `false`.
+
+If a downstream consumer expects fixed columns across exports, set `use_fields` to a comma-separated list in the expected order, such as `name, email, phone`.  Consumers that read the header by name can accept varying columns if they can handle additional or missing columns between batches.
+
 ## Security upgrade for shared installations
 
 The migration removes cross-user Agent links and Scenario memberships.  It clears missing or unauthorized OAuth Service bindings and disables the affected Agents.  After upgrading, reconnect those Agents to an authorized Service before enabling them again.
