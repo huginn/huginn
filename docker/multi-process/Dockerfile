@@ -67,7 +67,10 @@ COPY ["docker/multi-process/scripts/bootstrap.sh", \
       "docker/multi-process/scripts/foreman.sh", \
       "docker/multi-process/scripts/init", \
       "docker/multi-process/scripts/upgrade-mysql", \
+      "docker/multi-process/scripts/healthcheck", \
       "docker/scripts/setup_env", "docker/scripts/smokescreen", "/scripts/"]
+HEALTHCHECK --timeout=5s --start-period=1m CMD ["/scripts/healthcheck", "/tmp/.env"]
+
 CMD ["/scripts/init"]
 
 VOLUME /var/lib/mysql
