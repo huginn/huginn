@@ -112,9 +112,9 @@ class Agent < ActiveRecord::Base
     end
   end
 
-  def with_execution_lock
+  def with_execution_lock(timeout_seconds: EXECUTION_LOCK_TIMEOUT)
     self.class.with_advisory_lock!("#{EXECUTION_LOCK_PREFIX}#{id}",
-                                   timeout_seconds: EXECUTION_LOCK_TIMEOUT, disable_query_cache: true) do
+                                   timeout_seconds:, disable_query_cache: true) do
       reload
       yield self
     end
@@ -195,8 +195,8 @@ class Agent < ActiveRecord::Base
     end
   end
 
-  def trigger_web_request(request)
-    with_execution_lock do |agent|
+  def trigger_web_request(request, timeout_seconds: EXECUTION_LOCK_TIMEOUT)
+    with_execution_lock(timeout_seconds:) do |agent|
       agent.send(:perform_web_request, request)
     end
   end

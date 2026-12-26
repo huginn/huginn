@@ -61,10 +61,19 @@ describe Agents::JavaScriptAgent do
   end
 
   describe "executing code" do
-    it "works by default" do
+    it "logs a JavaScript runtime timeout during a dry run" do
+      context = instance_double(MiniRacer::Context)
+      expect(MiniRacer::Context).to receive(:new).with(timeout: 5_000, max_memory: 64.megabytes).and_return(context)
+      allow(context).to receive(:eval).and_raise(MiniRacer::ScriptTerminatedError, "JavaScript timed out")
+
+      expect(@agent.dry_run![:log]).to include("JavaScript error: JavaScript timed out")
+    end
+
+    it "runs checks and receives events with a soft memory limit" do
       @agent.options = @agent.default_options
       @agent.options['make_event'] = true
       @agent.save!
+      expect(MiniRacer::Context).to receive(:new).with(max_memory: 64.megabytes).twice.and_call_original
 
       expect {
         expect {

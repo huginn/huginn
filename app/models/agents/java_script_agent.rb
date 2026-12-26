@@ -12,6 +12,8 @@ module Agents
 
     can_dry_run!
 
+    DRY_RUN_TIMEOUT_MS = 5_000
+    MAX_MEMORY_BYTES = 64.megabytes
     FETCH_USER_AGENT = "Huginn - https://github.com/huginn/huginn".freeze
     ALLOWED_FETCH_METHODS = %i[get head post put delete patch options].freeze
     URL_POLYFILL_PATH = Rails.root.join("tmp/build/url-polyfill.js").freeze
@@ -53,6 +55,8 @@ module Agents
         #{'## Include `mini_racer` in your Gemfile to use this Agent!' if dependencies_missing?}
 
         You can put code in the `code` option, or put your code in a Credential and reference it from `code` with `credential:<name>` (recommended).
+
+        The JavaScript runtime has a #{MAX_MEMORY_BYTES / 1.megabyte} MiB soft memory limit.  During a dry run, each JavaScript evaluation also has a #{DRY_RUN_TIMEOUT_MS / 1000}-second timeout.
 
         You can implement `Agent.check` and `Agent.receive` as you see fit.  The following methods will be available on Agent in the JavaScript environment:
 
@@ -164,7 +168,9 @@ module Agents
 
     def execute_js(js_function, incoming_events = [])
       js_function = js_function == "check" ? "check" : "receive"
-      context = MiniRacer::Context.new
+      context_options = { max_memory: MAX_MEMORY_BYTES }
+      context_options[:timeout] = DRY_RUN_TIMEOUT_MS if dry_run?
+      context = MiniRacer::Context.new(**context_options)
       context.eval(setup_javascript)
 
       context.attach("doCreateEvent", ->(y) { create_event(payload: clean_nans(JSON.parse(y))).payload.to_json })
