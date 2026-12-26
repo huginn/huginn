@@ -8,7 +8,7 @@ It was inspired by the [official docker container for huginn](https://hub.docker
 The scripts/init script generates a .env file containing the variables as passed as per normal Huginn documentation.
 The same environment variables that would be used for Heroku PaaS deployment are used by this script.
 
-The scripts/init script is aware of mysql and postgres linked containers through the environment variables:
+The scripts/init script is aware of mysql and postgres linked containers (legacy `--link`) through the environment variables:
 
     MYSQL_PORT_3306_TCP_ADDR
     MYSQL_PORT_3306_TCP_PORT
@@ -86,9 +86,12 @@ Now change both `postgres` and `postgresdata` images to `postgres:18`, start the
 
 `rm -v` deletes the old data directory, so make sure `huginn.sql` is complete before running it, and keep it until Huginn has been verified against the new server.  To roll back, put `postgres:9.5` back in the file and restore the same dump into it.
 
-Manual startup and linking to a MySQL container:
+Manual startup with a MySQL container on a user-defined network (Docker's `--link` option is deprecated). Huginn finds the database through `DATABASE_ADAPTER` and `DATABASE_HOST`:
+
+    docker network create huginn
 
     docker run --name huginn_mysql \
+        --network huginn \
         -e MYSQL_DATABASE=huginn \
         -e MYSQL_USER=huginn \
         -e MYSQL_PASSWORD=somethingsecret \
@@ -96,7 +99,9 @@ Manual startup and linking to a MySQL container:
         mysql:8.4
 
     docker run --rm --name huginn_web \
-        --link huginn_mysql:mysql \
+        --network huginn \
+        -e DATABASE_ADAPTER=mysql2 \
+        -e DATABASE_HOST=huginn_mysql \
         -p 3000:3000 \
         -e DATABASE_NAME=huginn \
         -e DATABASE_USERNAME=huginn \
@@ -104,7 +109,9 @@ Manual startup and linking to a MySQL container:
         ghcr.io/huginn/huginn-single-process
 
     docker run --rm --name huginn_threaded \
-        --link huginn_mysql:mysql \
+        --network huginn \
+        -e DATABASE_ADAPTER=mysql2 \
+        -e DATABASE_HOST=huginn_mysql \
         -e DATABASE_NAME=huginn \
         -e DATABASE_USERNAME=huginn \
         -e DATABASE_PASSWORD=somethingsecret \
@@ -113,7 +120,9 @@ Manual startup and linking to a MySQL container:
 or alternatively:
 
     docker run --rm --name huginn_threaded \
-        --link huginn_mysql:mysql \
+        --network huginn \
+        -e DATABASE_ADAPTER=mysql2 \
+        -e DATABASE_HOST=huginn_mysql \
         -e DATABASE_NAME=huginn \
         -e DATABASE_USERNAME=huginn \
         -e DATABASE_PASSWORD=somethingsecret \

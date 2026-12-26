@@ -6,8 +6,6 @@ module Agents
     cannot_create_events!
     no_bulk_receive!
 
-    before_validation :create_device, on: :create
-
     API_BASE = 'https://api.pushbullet.com/v2/'
     TYPE_TO_ATTRIBUTES = {
       'note' => [:title, :body],
@@ -59,13 +57,15 @@ module Agents
 
     def validate_options
       errors.add(:base, "you need to specify a pushbullet api_key") if options['api_key'].blank?
-      errors.add(:base, "you need to specify a device_id") if options['device_id'].blank?
-      errors.add(:base, "you need to specify a valid message type") if options['type'].blank? ||
-        !['note', 'link', 'address'].include?(options['type'])
-      TYPE_TO_ATTRIBUTES[options['type']].each do |attr|
+      attributes = TYPE_TO_ATTRIBUTES[options['type']]
+      errors.add(:base, "you need to specify a valid message type") unless attributes
+      Array(attributes).each do |attr|
         errors.add(:base,
                    "you need to specify '#{attr}' for the type '#{options['type']}'") if options[attr].blank?
       end
+
+      create_device if new_record? && errors.empty?
+      errors.add(:base, "you need to specify a device_id") if options['device_id'].blank?
     end
 
     def validate_api_key

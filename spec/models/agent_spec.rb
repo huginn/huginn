@@ -569,6 +569,30 @@ describe Agent do
         agents(:bob_rain_notifier_agent).update_attribute :disabled, true
         Agent.async_receive(agents(:bob_rain_notifier_agent).id, [1, 2, 3])
       end
+
+      it "passes only events from sources owned by the receiver's user to a queued job" do
+        receiver = agents(:bob_rain_notifier_agent)
+        own_event = events(:bob_website_agent_event)
+        other_event = events(:jane_website_agent_event)
+        allow(Agent).to receive(:find).with(receiver.id).and_return(receiver)
+        expect(receiver).to receive(:receive) do |events|
+          expect(events.to_a).to eq([own_event])
+        end
+
+        AgentReceiveJob.perform_now(receiver.id, [own_event.id, other_event.id])
+      end
+    end
+
+    describe "#received_events" do
+      it "reads only events from sources owned by the receiver's user" do
+        receiver = agents(:bob_rain_notifier_agent)
+        own_event = events(:bob_website_agent_event)
+        other_event = events(:jane_website_agent_event)
+        Link.create!(source: own_event.agent, receiver: receiver)
+        Link.create!(source: other_event.agent, receiver: receiver)
+
+        expect(receiver.received_events.to_a).to eq([own_event])
+      end
     end
 
     describe "creating a new agent and then calling .receive!" do
@@ -685,6 +709,22 @@ describe Agent do
         agent.service = service
 
         expect(agent).to have(1).error_on(:service)
+        expect(agent.service).to be_nil
+      end
+
+      it "rejects a service ID that does not exist" do
+        agent = agents(:bob_website_agent)
+        agent.service_id = Service.maximum(:id) + 1
+
+        expect(agent).to have(1).error_on(:service)
+      end
+
+      it "fails validation when a callback raises a Liquid error" do
+        agent = agents(:bob_website_agent)
+        allow(agent).to receive(:set_default_schedule).and_raise(Liquid::Error, 'invalid option')
+
+        expect(agent).not_to be_valid
+        expect(agent.errors[:options]).to include('has an error with Liquid templating: Liquid error: invalid option')
       end
 
       it "calls validate_options" do

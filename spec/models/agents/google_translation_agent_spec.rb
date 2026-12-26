@@ -47,6 +47,7 @@ describe Agents::GoogleTranslationAgent, :vcr do
   describe "#working?" do
     it "checks if events have been received within expected receive period" do
       expect(@checker).not_to be_working
+      @event.update!(payload: {})
       Agents::GoogleTranslationAgent.async_receive @checker.id, [@event.id]
       expect(@checker.reload).to be_working
       two_days_from_now = 2.days.from_now

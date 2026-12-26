@@ -71,8 +71,20 @@ describe Agents::TwilioAgent do
     it 'should check if receive_call is working fine' do
       @checker.options[:receive_call] = 'true'
       @checker.receive([@event])
-      expect(@checker.memory[:pending_calls]).not_to eq({})
+      secret, message = @checker.memory[:pending_calls].first
+      expect(secret).to match(/\A[0-9a-f]{32}\z/)
+      expect(@calls.first[:url]).to end_with("/#{secret}")
+      response, status = @checker.receive_web_request({ 'secret' => secret }, 'post', 'xml')
+      expect(status).to eq(200)
+      expect(response).to include(message)
+      expect(@checker.receive_web_request({ 'secret' => secret }, 'post', 'xml')).to be_nil
     end
+  end
+
+  it 'rejects legacy callback tokens' do
+    @checker.memory['pending_calls'] = { '012345' => 'Pending message' }
+
+    expect(@checker.receive_web_request({ 'secret' => '012345' }, 'post', 'xml')).to be_nil
   end
 
   describe '#working?' do
