@@ -119,9 +119,16 @@ jobs:
         working-directory: docker-specs
         run: bundle install --jobs 4 --retry 3
 
+      - name: Set up Chrome
+        id: chrome
+        uses: browser-actions/setup-chrome@v2.2.0
+        with:
+          install-dependencies: true
+
       - name: Run Docker specs
         working-directory: docker-specs
         env:
+          BROWSER_PATH: ${{ steps.chrome.outputs.chrome-path }}
           HUGINN_MULTI_IMAGE: ghcr.io/huginn/huginn@${{ needs.resolve-docker-images.outputs.ghcr_multi }}
           HUGINN_SINGLE_IMAGE: ghcr.io/huginn/huginn-single-process@${{ needs.resolve-docker-images.outputs.ghcr_single }}
         run: bundle exec rake
