@@ -13,9 +13,12 @@ class AgentLog < ActiveRecord::Base
   before_save :truncate_message
 
   def self.log_for_agent(agent, message, options = {})
-    log = agent.logs.create! options.merge(message:)
-    puts "Agent##{agent.id} [#{log.level >= 4 ? 'error' : 'info'}]: #{message}" unless Rails.env.test?
+    unless Rails.env.test?
+      level = options.stringify_keys['level'].to_s.to_i >= 4 ? 'error' : 'info'
+      puts "Agent##{agent.id} [#{level}]: #{message}"
+    end
 
+    log = agent.logs.create! options.merge(message:)
     if agent.logs.count > log_length
       oldest_id_to_keep = agent.logs.limit(1).offset(log_length - 1).pluck("agent_logs.id")
       agent.logs.where("agent_logs.id < ?", oldest_id_to_keep).delete_all

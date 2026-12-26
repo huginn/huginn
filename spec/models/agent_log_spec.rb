@@ -58,6 +58,27 @@ describe AgentLog do
   end
 
   describe "#log_for_agent" do
+    context "when writing to standard output" do
+      let(:agent) { agents(:jane_website_agent) }
+
+      before { allow(Rails.env).to receive(:test?).and_return(false) }
+
+      it "includes the severity in the log line" do
+        expect do
+          AgentLog.log_for_agent(agent, "Checking feed")
+          AgentLog.log_for_agent(agent, "Request failed", level: 4)
+        end.to output("Agent##{agent.id} [info]: Checking feed\nAgent##{agent.id} [error]: Request failed\n").to_stdout
+      end
+
+      it "prints the log line even if the database write fails" do
+        allow(agent.logs).to receive(:create!).and_raise(ActiveRecord::StatementInvalid, "write failed")
+
+        expect do
+          expect { AgentLog.log_for_agent(agent, "Request failed", level: 4) }.to raise_error(ActiveRecord::StatementInvalid)
+        end.to output("Agent##{agent.id} [error]: Request failed\n").to_stdout
+      end
+    end
+
     it "creates AgentLogs" do
       log = AgentLog.log_for_agent(agents(:jane_website_agent), "some message", :level => 4, :outbound_event => events(:jane_website_agent_event))
       expect(log).not_to be_new_record

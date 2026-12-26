@@ -2,6 +2,7 @@
 
 | Date       | Changes                                                                                                      |
 |------------|--------------------------------------------------------------------------------------------------------------|
+| 2026-12-26 | Include `[info]` or `[error]` in Agent log lines written to standard output.  If your log parser matches `Agent#123:`, update it to handle `Agent#123 [info]:` and `Agent#123 [error]:`. [#3879](https://github.com/huginn/huginn/pull/3879) |
 | 2026-12-26 | Make SlackAgent's `channel` optional.  Leave it blank to use the webhook's configured channel. [#3887](https://github.com/huginn/huginn/pull/3887) |
 | 2026-12-26 | Keep CSV Agent values under the correct columns when events have missing fields or list fields in a different order.  Without `use_fields`, include every field in the batch.  See the [upgrade notes](UPGRADING.md#csv-agent-column-selection) for fixed-column exports. [#3889](https://github.com/huginn/huginn/pull/3889) |
 | 2026-12-26 | Apply a 64 MiB soft memory limit to JavaScriptAgent runs and a five-second timeout per JavaScript evaluation during dry runs.  Thanks to [@yalinGenc704](https://github.com/yalinGenc704) for reporting the dry-run issue. |
