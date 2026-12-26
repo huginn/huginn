@@ -37,7 +37,7 @@ module Agents
 
         ### Parsing
 
-        If `use_fields` is set to a comma seperated string and the CSV file contains field headers the agent will only extract the specified fields.
+        If `use_fields` is set to a comma separated string and the CSV file contains field headers the agent will only extract the specified fields.
 
         `output` determines wheather one event per row is emitted or one event that includes all the rows.
 
@@ -49,7 +49,7 @@ module Agents
 
         ### Serializing
 
-        If `use_fields` is set to a comma seperated string and the first received event has a object at the specified `data_path` the generated CSV will only include the given fields.
+        If `use_fields` is set to a comma separated string and the first received event has a object at the specified `data_path` the generated CSV will only include the given fields.
 
         Set `with_header` to `true` to include a field header in the CSV.
 

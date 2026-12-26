@@ -28,7 +28,7 @@ module Agents
 
         ### Reading
 
-        Only files with a last modification time later than the `after` value, if specifed, are emitted as event.
+        Only files with a last modification time later than the `after` value, if specified, are emitted as event.
 
         ### Writing
 
