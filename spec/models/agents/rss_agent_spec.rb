@@ -501,7 +501,7 @@ describe Agents::RssAgent do
           "date_published" => "2017-06-15T02:36:17+00:00",
           "description" => nil,
           "enclosure" => nil,
-          "image" => nil,
+          "image" => "https://i4.ytimg.com/vi/OCs1E0vP7Oc/hqdefault.jpg",
           "last_updated" => "2017-06-15T02:36:17+00:00",
           "links" => [
             { "href"=>"https://www.youtube.com/watch?v=OCs1E0vP7Oc", "rel"=>"alternate" }

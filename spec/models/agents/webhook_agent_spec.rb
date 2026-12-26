@@ -35,6 +35,34 @@ describe Agents::WebhookAgent do
   end
 
   describe 'receive_web_request' do
+    requested_headers = %w[
+      Authorization Cookie Proxy-Authorization Referer
+      X-Auth-Request-Access-Token X-CSRF-Token X-Forwarded-Access-Token X-Hello-World
+    ].join(',')
+
+    [nil, requested_headers].each do |selected_headers|
+      it "excludes sensitive headers when #{selected_headers ? 'explicitly selected' : 'including all headers'}" do
+        agent.options['event_headers_key'] = 'headers'
+        agent.options['event_headers'] = selected_headers
+        request = ActionDispatch::Request.new({
+          'action_dispatch.request.request_parameters' => { 'some_key' => payload },
+          'action_dispatch.request.path_parameters' => { secret: 'foobar' },
+          'REQUEST_METHOD' => 'POST',
+          'HTTP_AUTHORIZATION' => 'Bearer example',
+          'HTTP_COOKIE' => 'example=value',
+          'HTTP_PROXY_AUTHORIZATION' => 'Basic example',
+          'HTTP_REFERER' => 'https://example.test/path',
+          'HTTP_X_AUTH_REQUEST_ACCESS_TOKEN' => 'example',
+          'HTTP_X_CSRF_TOKEN' => 'example',
+          'HTTP_X_FORWARDED_ACCESS_TOKEN' => 'example',
+          'HTTP_X_HELLO_WORLD' => 'Hello Huginn'
+        })
+
+        expect(agent.receive_web_request(request)).to eq(['Event Created', 201])
+        expect(agent.events.first.payload['headers']).to eq('X-Hello-World' => 'Hello Huginn')
+      end
+    end
+
     it 'should create event if secret matches' do
       webpayload = ActionDispatch::Request.new({
           'action_dispatch.request.request_parameters' => { 'some_key' => payload },

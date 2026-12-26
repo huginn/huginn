@@ -15,6 +15,10 @@ class Service < ActiveRecord::Base
   scope :available_to_user, lambda { |user| where("services.user_id = ? or services.global = true", user.id) }
   scope :by_name, ->(dir = :desc) { order(name: dir) }
 
+  def available_to?(agent_user_id)
+    global? || user_id == agent_user_id
+  end
+
   def disable_agents(conditions = {})
     agents.where.not(conditions[:where_not] || {}).each do |agent|
       agent.service_id = nil

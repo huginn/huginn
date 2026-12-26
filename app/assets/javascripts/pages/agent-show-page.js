@@ -8,6 +8,7 @@ this.AgentShowPage = class AgentShowPage {
     $(".agent-show #logs .clear").on("click", this.clearLogs);
     $(".agent-show #memory .clear").on("click", this.clearMemory);
     $("#toggle-memory").on("click", this.toggleMemory);
+    $("#copy-webhook-url").on("click", this.copyWebhookUrl);
 
     // Trigger tabs when navigated to.
     if (
@@ -16,6 +17,24 @@ this.AgentShowPage = class AgentShowPage {
       if (["details", "logs"].includes(tab)) {
         $(`.agent-show .nav-pills li a[href='#${tab}']`).click();
       }
+    }
+  }
+
+  async copyWebhookUrl(e) {
+    const url = e.currentTarget.querySelector(".webhook-url");
+    const status = document.getElementById("webhook-copy-status");
+    try {
+      await navigator.clipboard.writeText(url.textContent);
+      status.textContent = "Copied!";
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(url);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      status.textContent = document.execCommand("copy")
+        ? "Copied!"
+        : "Copy the selected URL manually.";
     }
   }
 

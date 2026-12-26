@@ -32,9 +32,11 @@ describe Agents::SlackAgent do
       expect(@checker).not_to be_valid
     end
 
-    it "should require a channel" do
-      @checker.options['channel'] = nil
-      expect(@checker).not_to be_valid
+    it "should not require a channel" do
+      @checker.options['channel'] = ''
+      expect(@checker).to be_valid
+      @checker.options.delete('channel')
+      expect(@checker).to be_valid
     end
 
     it "should allow an icon" do
@@ -67,6 +69,35 @@ describe Agents::SlackAgent do
                       )
 
       expect { @checker.receive([@event]) }.not_to raise_error
+    end
+
+    it "leaves out a blank channel so that the webhook's default channel is used" do
+      @checker.options['channel'] = ''
+      stub = stub_request(:post, @valid_params['webhook_url']).with { |request|
+        payload = JSON.parse(URI.decode_www_form(request.body).to_h['payload'])
+        payload['text'] == @event.payload[:message] && !payload.key?('channel')
+      }
+
+      @checker.receive([@event])
+      expect(stub).to have_been_requested
+    end
+
+    it "sends notifications through OUTBOUND_PROXY when configured" do
+      allow(OutboundProxy).to receive(:url).and_return("https://proxy.example:3128")
+      http = Net::HTTP.new("hooks.slack.com", 443)
+      allow(Net::HTTP).to receive(:new).with("hooks.slack.com", 443).and_return(http)
+      expect(http).to receive(:proxy_use_ssl=).with(true).and_call_original
+
+      expect(http).to receive(:request) do |request|
+        expect(request).to be_a(Net::HTTP::Post)
+        expect(http).not_to be_proxy_from_env
+        expect(http.proxy_address).to eq("proxy.example")
+        expect(http.proxy_port).to eq(3128)
+        expect(http.use_ssl?).to be(true)
+        Net::HTTPOK.new("1.1", "200", "OK")
+      end
+
+      @checker.receive([@event])
     end
   end
 

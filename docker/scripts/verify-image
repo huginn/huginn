@@ -1,0 +1,21 @@
+#!/bin/bash
+set -euo pipefail
+
+image="$1"
+if ! [[ "$image" =~ ^[^@]+@sha256:[0-9a-f]{64}$ ]]; then
+  printf 'Expected an image reference pinned by digest: %s\n' "$image" >&2
+  exit 1
+fi
+
+docker buildx imagetools inspect "$image" \
+  --format '{"sbom":{{json .SBOM}},"provenance":{{json .Provenance}}}' |
+  jq -er --arg image "$image" '
+    . as $metadata | ("linux/amd64", "linux/arm64") as $platform |
+    $metadata.sbom[$platform].SPDX as $spdx |
+    $metadata.provenance[$platform].SLSA as $slsa |
+    if ($spdx.spdxVersion | type) == "string" and ($spdx.packages | length) > 0
+       and ($slsa | type) == "object" and ($slsa | length) > 0
+    then "Verified SBOM and provenance for \($image) \($platform)"
+    else error("Missing SBOM or provenance for \($image) \($platform)")
+    end
+  '

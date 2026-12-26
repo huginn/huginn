@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   maintenance:
-    uses: knu/lockfile-maintenance-action/.github/workflows/maintenance.yml@6d70a096b0fc8ffc81fd5fe958966c168523a5b6 # v2.3.0
+    uses: knu/lockfile-maintenance-action/.github/workflows/maintenance.yml@af11d9b8d06a8edea8f605de35b5b2b60c265613 # v2.3.2
     with:
       auth: oidc
       files: |

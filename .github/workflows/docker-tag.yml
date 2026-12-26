@@ -22,17 +22,29 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: docker-image-release
+  queue: max
+
 jobs:
-  test-docker-images:
-    name: Test release Docker images
+  resolve-docker-images:
+    name: Verify release Docker images
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 15
+    permissions:
+      attestations: read
+      contents: read
+      packages: read
     outputs:
       sha: ${{ steps.commit.outputs.sha }}
       tag: ${{ inputs.tag || github.ref_name }}
+      ghcr_multi: ${{ steps.images.outputs.ghcr_multi }}
+      ghcr_single: ${{ steps.images.outputs.ghcr_single }}
+      hub_multi: ${{ steps.images.outputs.hub_multi }}
+      hub_single: ${{ steps.images.outputs.hub_single }}
     steps:
       - name: Harden Runner
-        uses: step-security/harden-runner@v2.23.0
+        uses: step-security/harden-runner@v2.24.0
         with:
           egress-policy: audit
 
@@ -45,6 +57,50 @@ jobs:
         id: commit
         run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4.4.1
+
+      - name: Resolve and verify the published image digests
+        id: images
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ steps.commit.outputs.sha }}
+        run: |
+          set -euo pipefail
+          verify() {
+            local output="$1" image="$2" digest
+            digest="$(docker buildx imagetools inspect "$image:$SHA" --format '{{json .Manifest}}' | jq -er .digest)"
+            bash docker/scripts/verify-image "$image@$digest"
+            gh attestation verify "oci://$image@$digest" --repo "$GITHUB_REPOSITORY" \
+              --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/ci.yml" \
+              --source-ref refs/heads/master --source-digest "$SHA"
+            echo "$output=$digest" >> "$GITHUB_OUTPUT"
+          }
+
+          verify ghcr_multi ghcr.io/huginn/huginn
+          verify ghcr_single ghcr.io/huginn/huginn-single-process
+          verify hub_multi docker.io/huginn/huginn
+          verify hub_single docker.io/huginn/huginn-single-process
+
+  test-docker-images:
+    name: Test release Docker images (${{ matrix.arch }})
+    needs: resolve-docker-images
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@v2.24.0
+        with:
+          egress-policy: audit
+
       - name: Check out Docker specs
         uses: actions/checkout@v7.0.1
         with:
@@ -54,7 +110,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up Ruby
-        uses: ruby/setup-ruby@v1.342.0
+        uses: ruby/setup-ruby@v1.349.0
         with:
           ruby-version: "4.0.10"
           working-directory: docker-specs
@@ -66,13 +122,13 @@ jobs:
       - name: Run Docker specs
         working-directory: docker-specs
         env:
-          HUGINN_MULTI_IMAGE: ghcr.io/huginn/huginn:${{ steps.commit.outputs.sha }}
-          HUGINN_SINGLE_IMAGE: ghcr.io/huginn/huginn-single-process:${{ steps.commit.outputs.sha }}
+          HUGINN_MULTI_IMAGE: ghcr.io/huginn/huginn@${{ needs.resolve-docker-images.outputs.ghcr_multi }}
+          HUGINN_SINGLE_IMAGE: ghcr.io/huginn/huginn-single-process@${{ needs.resolve-docker-images.outputs.ghcr_single }}
         run: bundle exec rake
 
   tag-docker-images:
     name: docker-tag-${{ matrix.registry }}-${{ matrix.docker_image }}
-    needs: test-docker-images
+    needs: [resolve-docker-images, test-docker-images]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     environment:
@@ -93,14 +149,20 @@ jobs:
           - docker-hub
     env:
       GH_TOKEN: ${{ github.token }}
-      TAG: ${{ needs.test-docker-images.outputs.tag }}
-      SHA: ${{ needs.test-docker-images.outputs.sha }}
+      TAG: ${{ needs.resolve-docker-images.outputs.tag }}
+      SHA: ${{ needs.resolve-docker-images.outputs.sha }}
       IMAGE: ${{ matrix.registry == 'ghcr' && format('ghcr.io/{0}', matrix.docker_image) || matrix.docker_image }}
+      DIGEST: >-
+        ${{ matrix.registry == 'ghcr' &&
+          (matrix.docker_image == 'huginn/huginn' && needs.resolve-docker-images.outputs.ghcr_multi ||
+            needs.resolve-docker-images.outputs.ghcr_single) ||
+          (matrix.docker_image == 'huginn/huginn' && needs.resolve-docker-images.outputs.hub_multi ||
+            needs.resolve-docker-images.outputs.hub_single) }}
       DEPLOYMENT_ENVIRONMENT: ${{ matrix.registry }}/${{ matrix.docker_image }}/release
       DEPLOYMENT_URL: ${{ matrix.registry == 'ghcr' && format('https://github.com/huginn/huginn/pkgs/container/{0}', matrix.docker_image == 'huginn/huginn' && 'huginn' || 'huginn-single-process') || format('https://hub.docker.com/r/{0}/tags', matrix.docker_image) }}
     steps:
       - name: Harden Runner
-        uses: step-security/harden-runner@v2.23.0
+        uses: step-security/harden-runner@v2.24.0
         with:
           egress-policy: audit
 
@@ -142,10 +204,13 @@ jobs:
 
       - name: Tag the images built for the release commit
         run: |
+          set -euo pipefail
           docker buildx imagetools create \
             -t "$IMAGE:$TAG" \
             -t "$IMAGE:latest" \
-            "$IMAGE:$SHA"
+            "$IMAGE@$DIGEST"
+          published="$(docker buildx imagetools inspect "$IMAGE:$TAG" --format '{{json .Manifest}}' | jq -er .digest)"
+          test "$published" = "$DIGEST"
 
       - name: Record deployment result
         if: ${{ always() && steps.deployment.outputs.id != '' }}

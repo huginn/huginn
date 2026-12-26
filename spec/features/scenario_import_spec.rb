@@ -29,6 +29,21 @@ describe ScenarioImportsController do
     expect(page).to have_text('Import successful!')
   end
 
+  it 'keeps help popovers out of the scenario description', js: true do
+    scenario = scenarios(:bob_weather)
+    scenario.update!(description: '<span class="hover-help" title="Description">Scenario details</span>')
+
+    visit scenario_path(scenario)
+    find('blockquote .hover-help', text: 'Scenario details').hover
+
+    expect(page).to have_no_css('.popover')
+
+    visit edit_scenario_path(scenario)
+    find('.hover-help[data-content]').hover
+
+    expect(page).to have_css('.popover', text: 'this Scenario and all Agents in it will be made public')
+  end
+
   it 'asks to accept conflicts when the scenario was modified' do
     DefaultScenarioImporter.seed(user)
     agent = user.agents.where(name: 'Rain Notifier').first

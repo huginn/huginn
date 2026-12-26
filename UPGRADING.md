@@ -4,6 +4,26 @@ This guide covers changes that may require configuration or data migration when 
 
 Before a database upgrade or column conversion, back up the database and plan a maintenance window with Huginn's web, scheduler, and worker processes stopped.  Keep the previous application version and a restorable database backup together.
 
+## CSV Agent column selection
+
+In `serialize` mode, CSV Agent uses the same columns for every row of JSON objects in a batch.  With `use_fields` unset, it includes every key found in the batch, in the order the keys first appear.  A key that occurs only in a later event now adds a column.  Missing values produce empty cells, including when `with_header` is `false`.
+
+If a downstream consumer expects fixed columns across exports, set `use_fields` to a comma-separated list in the expected order, such as `name, email, phone`.  Consumers that read the header by name can accept varying columns if they can handle additional or missing columns between batches.
+
+## Security upgrade for shared installations
+
+The migration removes cross-user Agent links and Scenario memberships.  It clears missing or unauthorized OAuth Service bindings and disables the affected Agents.  After upgrading, reconnect those Agents to an authorized Service before enabling them again.
+
+WebhookAgent no longer captures `Authorization`, `Cookie`, `Proxy-Authorization`, `Referer`, `X-Auth-Request-Access-Token`, `X-CSRF-Token`, or `X-Forwarded-Access-Token`.  Configure any authentication proxy to strip deployment-specific credential headers before forwarding webhook requests to Huginn.
+
+If untrusted users could configure WebhookAgents on the instance, rotate `APP_SECRET_TOKEN` consistently across all Huginn processes to invalidate existing sessions.  Review existing webhook events for captured credentials and revoke or rotate any credentials you find.  Rotating `APP_SECRET_TOKEN` also invalidates existing signed file pointers.  Re-emit file pointers still needed by Agents that require signatures.
+
+TwilioAgent rejects pending call URLs created with the previous tokens.  Send the events again if those calls still need to be delivered.
+
+## JqAgent module loading
+
+JqAgent filters can no longer load modules or read local JSON files using jq's module system.  Inline the required functions and pass data to the filter through the Agent's `variables` option or Event payloads.  If `USE_JQ` was enabled for untrusted users, rotate any secrets stored in JSON files readable by the Huginn process.
+
 ## Web responses from Agents owned by non-admin users
 
 By default, only Agents owned by administrators can serve active content such as HTML, use the `Refresh` header, or redirect to another origin.  The policy applies to Agent web endpoints, including Webhook and Liquid Output Agents, and uses the Agent owner's role even for requests made without a login.
@@ -47,7 +67,7 @@ Use an `http://` proxy URL for compatibility with open-uri clients.  See [outbou
 
 Introduced on `master` on 2026-10-14; included in v2026.10.14.
 
-Heroku deprecated the `heroku-22` stack and rejects builds on it from November 2026.  New apps created from `app.json` or `bin/setup_heroku` now use `heroku-24` and Heroku's native multi-buildpack support instead of `heroku-buildpack-multi`.
+Heroku deprecated the `heroku-22` stack and rejects builds on it from 2026-11.  New apps created from `app.json` or `bin/setup_heroku` now use `heroku-24` and Heroku's native multi-buildpack support instead of `heroku-buildpack-multi`.
 
 Existing apps keep their stack and the `BUILDPACK_URL` setting when Huginn is updated, so move them yourself.  Set the new stack, replace `BUILDPACK_URL` with the buildpacks listed in `app.json`, and then deploy as described in the [Heroku update guide](doc/heroku/update.md):
 

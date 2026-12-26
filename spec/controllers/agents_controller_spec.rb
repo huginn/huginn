@@ -348,7 +348,7 @@ describe AgentsController do
 
     it "creates Agents and accepts specifing a target agent" do
       sign_in users(:bob), scope: :user
-      attributes = valid_attributes(service_id: 1)
+      attributes = valid_attributes(service_id: services(:generic).id)
       attributes[:receiver_ids] = attributes[:source_ids]
       expect {
         expect {

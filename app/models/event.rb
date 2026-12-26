@@ -23,6 +23,9 @@ class Event < ActiveRecord::Base
     where("events.created_at > ?", timespan)
   }
 
+  # Immediate propagation can run inside an Agent scope limited to receivers.
+  scope :from_agents_owned_by, ->(user_id) { where(agent_id: Agent.unscoped.where(user_id:).select(:id)) }
+
   after_create :update_agent_last_event_at
   after_create_commit :possibly_propagate
 

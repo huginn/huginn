@@ -138,6 +138,8 @@ module WebRequestConcern
         builder.response :follow_redirects
       end
 
+      builder.use Faraday::Request::HttpOnly
+
       builder.request :multipart
       builder.request :url_encoded
 

@@ -336,7 +336,7 @@ Devise.setup do |config|
   config.omniauth_path_prefix = "/auth"
 
   OmniAuth.config.logger = Rails.logger
-  OmniAuth.config.allowed_request_methods = [:post, :get]
+  OmniAuth.config.allowed_request_methods = [:post]
   OmniAuth.config.on_failure = proc do |env|
     env["devise.mapping"] = Devise.mappings[:user]
     OmniauthCallbacksController.action(:failure).call(env)

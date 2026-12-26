@@ -22,7 +22,7 @@ module Agents
 
       Set `expected_update_period_in_days` to the maximum amount of time that you'd expect to pass between Events being created by this Agent.
 
-      Set `starting_at` to the date/time (eg. `Mon Jun 02 00:38:12 +0000 2014`) you want to start receiving tweets from (default: agent's `created_at`)
+      Set `starting_at` to the earliest timestamp to include, for example `2014-06-02T00:38:12Z`.  It defaults to the Agent's `created_at`.
     MD
 
     event_description <<~MD

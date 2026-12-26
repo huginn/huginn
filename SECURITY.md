@@ -17,9 +17,13 @@ Huginn is built for people who want to automate things on their own server and k
 Huginn's security boundaries follow from that:
 
 - Visitors who are not logged in must not be able to read data, run Agents, or otherwise affect the instance, except through endpoints a user deliberately publishes, such as webhooks and output feeds.
-- Logged-in users are trusted to configure Agents that act on their behalf.  They must still not be able to read or use other users' Agents, Events, Credentials, or Services.
-- Admins manage all users and can switch to any of them.
+- Logged-in users are trusted to configure Agents that act on their behalf.  To preserve that trust, ordinary users must be prevented from reading, modifying, or using another user's private data, including Agents, Events, Credentials, and Services.  If an owner explicitly shares something, access is limited to what that feature grants.
+- Huginn stores user data without per-user encryption.  Admins can access any user's data when needed, including by switching to that user's account.
 
-Opening an instance to users you do not fully trust takes additional configuration.  At least, restrict outbound requests as described in [doc/manual/outbound-requests.md](doc/manual/outbound-requests.md) and leave `ENABLE_INSECURE_AGENTS` unset.
+A stock Huginn installation has no per-user limit on the number of Agents or how often they can be scheduled.  A logged-in user can easily exhaust shared resources by configuring Agents that generate more jobs than the instance can process.  Denial of service through this use of normal Agent permissions is outside the scope of Huginn's security advisories.
+
+Share your instance only with people you trust.  If you give access to people you do not fully trust, you must enforce additional resource limits to protect the instance from denial of service and prohibit resource abuse in your terms of use.
+
+Even trusted users can accidentally configure Agents that access the host or other internal infrastructure.  To reduce that risk, restrict outbound requests as described in [doc/manual/outbound-requests.md](doc/manual/outbound-requests.md) and leave `ENABLE_INSECURE_AGENTS` unset.
 
 Reports are welcome when a visitor can affect the instance, when a user can cross into another user's data, or when a restriction the operator has enabled can be bypassed.  Behavior intended for trusted users is not a vulnerability by itself, for example an Agent reaching an internal address when no outbound restriction is configured.

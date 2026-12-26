@@ -185,6 +185,15 @@ describe LiquidInterpolatable::Filters do
       expect(@filter.uri_expand('https://t.co.x/aaaa')).to eq('http://www.example.com/welcome')
     end
 
+    it 'should follow a 308 Permanent Redirect' do
+      stub_request(:head, 'https://moved.x/aaaa')
+        .to_return(status: 308, headers: { Location: 'https://moved.x/bbbb' })
+      stub_request(:head, 'https://moved.x/bbbb')
+        .to_return(status: 200)
+
+      expect(@filter.uri_expand('https://moved.x/aaaa')).to eq('https://moved.x/bbbb')
+    end
+
     it 'should respect the limit for the number of redirects' do
       expect(@filter.uri_expand('http://2many.x/1')).to eq('http://2many.x/1')
       expect(@filter.uri_expand('http://2many.x/1', 6)).to eq('http://2many.x/6')
@@ -218,6 +227,41 @@ describe LiquidInterpolatable::Filters do
         @agent.interpolation_context['short_url'] = 'https://t.co.x/aaaa'
         @agent.options['long_url'] = '{{ short_url | uri_expand }}'
         expect(@agent.interpolated['long_url']).to eq('http://www.example.com/welcome')
+      end
+
+      it 'uses AGENT_PROXY for an opted-in Agent' do
+        allow(OutboundProxy).to receive(:url).and_return(nil)
+        allow(OutboundProxy).to receive(:agent_url).and_return('http://optional-proxy:4750')
+        @agent.options['use_agent_proxy'] = true
+
+        expect(Faraday).to receive(:new).and_wrap_original do |original, *args, &block|
+          original.call(*args, &block).tap do |connection|
+            expect(connection.proxy.uri.to_s).to eq('http://optional-proxy:4750')
+          end
+        end
+        expect(@agent.interpolate_string('{{ "https://t.co.x/aaaa" | uri_expand }}')).to eq('http://www.example.com/welcome')
+      end
+
+      it 'gives OUTBOUND_PROXY precedence over AGENT_PROXY' do
+        allow(OutboundProxy).to receive(:url).and_return('http://forced-proxy:4750')
+        allow(OutboundProxy).to receive(:agent_url).and_return('http://optional-proxy:4750')
+        @agent.options['use_agent_proxy'] = true
+
+        expect(Faraday).to receive(:new).and_wrap_original do |original, *args, &block|
+          original.call(*args, &block).tap do |connection|
+            expect(connection.proxy.uri.to_s).to eq('http://forced-proxy:4750')
+          end
+        end
+        expect(@agent.interpolate_string('{{ "https://t.co.x/aaaa" | uri_expand }}')).to eq('http://www.example.com/welcome')
+      end
+
+      it 'does not connect when an opted-in Agent has no configured proxy' do
+        allow(OutboundProxy).to receive(:url).and_return(nil)
+        allow(OutboundProxy).to receive(:agent_url).and_return(nil)
+        @agent.options['use_agent_proxy'] = true
+
+        expect(Faraday).not_to receive(:new)
+        expect { @agent.interpolate_string('{{ "https://t.co.x/aaaa" | uri_expand }}') }.to raise_error(OutboundProxy::ConfigurationError, /use_agent_proxy requires AGENT_PROXY/)
       end
 
       it 'should respect the limit for the number of redirects' do

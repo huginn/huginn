@@ -68,8 +68,8 @@
       return $this.click()
     }
 
-    var desc = ' li:not(.divider):visible a'
-    var $items = $parent.find('[role=menu]' + desc + ', [role=listbox]' + desc)
+    var desc = ' li:not(.disabled, .divider):visible'
+    var $items = $parent.find('[role=menu]' + desc + ', [role=listbox]' + desc).find('a, button:enabled')
 
     if (!$items.length) return
 

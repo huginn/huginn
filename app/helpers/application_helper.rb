@@ -68,10 +68,10 @@ module ApplicationHelper
   end
 
   def omniauth_button(provider)
-    link_to safe_join([
+    button_to safe_join([
       omniauth_provider_icon(provider),
       content_tag(:span, "Authenticate with #{omniauth_provider_name(provider)}")
-    ]), user_omniauth_authorize_path(provider), class: "btn btn-default btn-service service-#{provider}"
+    ]), user_omniauth_authorize_path(provider), class: "btn btn-default btn-service service-#{provider}", form_class: "service-authentication"
   end
 
   def service_label_text(service)

@@ -13,6 +13,13 @@ describe MarkdownHelper do
       expect(markdown('text')).to be_html_safe
     end
 
+    it 'does not let Markdown opt into HTML help popovers' do
+      html = markdown('<span class="hover-help" title="Title" data-content="Help">Info</span>')
+      fragment = Nokogiri::HTML.fragment(html)
+      expect(fragment.at_css('.hover-help[data-content]')).to be_nil
+      expect(fragment.at_css('.hover-help').text).to eq('Info')
+    end
+
     it 'keeps tables and their alignment' do
       html = markdown("| a | b |\n|---|--:|\n| 1 | 2 |")
       expect(html).to match(/<table>.*<th>a<\/th>.*<td>1<\/td>.*<\/table>/m)

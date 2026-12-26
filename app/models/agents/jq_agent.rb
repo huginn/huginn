@@ -38,6 +38,8 @@ module Agents
 
       You can optionally pass in variables to the filter program by specifying key-value pairs of a variable name and an associated value in the `variables` key, each of which becomes a predefined variable.
 
+      Loading jq modules from the server filesystem is disabled.
+
       This Agent can be used to parse a complex JSON structure that is too hard to handle with JSONPath or Liquid templating.
 
       For example, suppose that a Post Agent created an Event which contains a `body` key with a value of the JSON formatted string of the following response body:
@@ -143,6 +145,9 @@ module Agents
         # There seems to be no way to force jq to treat an arbitrary
         # string as a filter without being confused with a command
         # line option, so pass one via file.
+        # Module directives must precede all function definitions in jq.
+        # Also disable its runtime module metadata lookup.
+        file.puts 'def modulemeta: error("Module loading is disabled");'
         file.print filter
         file.close
 
@@ -152,6 +157,7 @@ module Agents
           self.class.jq_command,
           '--compact-output',
           '--sort-keys',
+          '-L', File::NULL,
           '--from-file', file.path,
           *variables.flat_map { |name, json|
             ['--argjson', name, json]
@@ -167,18 +173,17 @@ module Agents
           stderr_reader = Thread.new { stderr.read }
           stdout_reader = Thread.new { stdout.each_line.flat_map { |line| JSON.parse(line) } }
 
-          results, errout, status =
-            begin
-              JSON.dump(event.payload, stdin)
-              stdin.close
+          begin
+            JSON.dump(event.payload, stdin)
+          rescue Errno::EPIPE
+            # jq may exit before reading input, for example on a compilation error.
+          ensure
+            stdin.close
+          end
 
-              [
-                stdout_reader.value,
-                stderr_reader.value,
-                wait_thread.value
-              ]
-            rescue Errno::EPIPE
-            end
+          results = stdout_reader.value
+          errout = stderr_reader.value
+          status = wait_thread.value
 
           if !status.success?
             error "Error output from jq:\n#{errout}"

@@ -1,3 +1,9 @@
 <p>
-  Send WebHooks (POST requests) to this Agent at <%= link_to web_requests_url(:agent_id => @agent.id, :user_id => current_user.id, :secret => @agent.options['secret']), web_requests_url(:agent_id => @agent.id, :user_id => current_user.id, :secret => @agent.options['secret']), :target => :blank %>
+  Send webhooks to this endpoint using POST.
 </p>
+<button type="button" id="copy-webhook-url" class="btn btn-default" title="Copy webhook URL">
+  <span class="fa-regular fa-copy" aria-hidden="true"></span>
+  <span class="sr-only">Copy webhook URL</span>
+  <span class="webhook-url"><%= web_requests_url(agent_id: @agent.id, user_id: current_user.id, secret: @agent.options['secret']) %></span>
+</button>
+<span id="webhook-copy-status" role="status"></span>
