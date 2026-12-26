@@ -15,21 +15,19 @@ module Agents
 
       #{'## Include `slack-notifier` in your Gemfile to use this Agent!' if dependencies_missing?}
 
-      To get started, you will first need to configure an incoming webhook.
+      [Set up an incoming webhook for a Slack app](https://docs.slack.dev/messaging/sending-messages-using-incoming-webhooks/) and paste its URL into `webhook_url`.
 
-      - Go to `https://my.slack.com/services/new/incoming-webhook`, choose a default channel and add the integration.
+      Leave `channel` blank to use the webhook's configured channel.  Slack app webhooks use the channel, username, and icon configured in Slack.  To post to another channel, create a separate webhook for that channel.
 
-      Your webhook URL will look like: `https://hooks.slack.com/services/some/random/characters`
+      With a legacy webhook that supports overrides, you can set `channel`, `username`, or `icon`.  The `icon` can be an emoji shortcode or an image URL.
 
-      Once the webhook has been configured, it can be used to post to other channels or direct to team members. To send a private message to team member, use their @username as the channel. Messages can be formatted using [Liquid](https://github.com/huginn/huginn/wiki/Formatting-Events-using-Liquid).
-
-      Finally, you can set a custom icon for this webhook in `icon`, either as [emoji](http://www.emoji-cheat-sheet.com) or an URL to an image. Leaving this field blank will use the default icon for a webhook.
+      Use [Liquid](https://github.com/huginn/huginn/wiki/Formatting-Events-using-Liquid) to format messages.
     MD
 
     def default_options
       {
         'webhook_url' => 'https://hooks.slack.com/services/...',
-        'channel' => '#general',
+        'channel' => '',
         'username' => DEFAULT_USERNAME,
         'message' => "Hey there, It's Huginn",
         'icon' => '',
@@ -41,8 +39,6 @@ module Agents
           (options['auth_token'].present? && options['team_name'].present?)  # compatibility
         errors.add(:base, "webhook_url is required")
       end
-
-      errors.add(:base, "channel is required") unless options['channel'].present?
     end
 
     def working?
@@ -80,6 +76,7 @@ module Agents
       incoming_events.each do |event|
         opts = interpolated(event)
         slack_opts = filter_options(opts)
+        slack_opts.delete(:channel) if slack_opts[:channel].blank?
         if opts[:icon].present?
           if /^:/.match(opts[:icon])
             slack_opts[:icon_emoji] = opts[:icon]
