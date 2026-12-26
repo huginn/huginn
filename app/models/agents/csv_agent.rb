@@ -49,7 +49,7 @@ module Agents
 
         ### Serializing
 
-        If `use_fields` is set to a comma seperated string and the first received event has a object at the specified `data_path` the generated CSV will only include the given fields.
+        If `use_fields` is set to a comma seperated string and the first received event has a object at the specified `data_path` the generated CSV will only include the given fields. Otherwise it will include every field found in the received events. Fields an event does not have are left empty.
 
         Set `with_header` to `true` to include a field header in the CSV.
 
@@ -127,24 +127,11 @@ module Agents
     def serialize(incoming_events)
       mo = interpolated(incoming_events.first)
       rows = rows_from_events(incoming_events, mo)
+      fields = mo['use_fields'].present? ? extract_options(mo) : rows.grep(Hash).flat_map(&:keys).uniq
       csv = CSV.generate(col_sep: separator(mo), force_quotes: true) do |csv|
-        if boolify(mo['with_header']) && rows.first.is_a?(Hash)
-          csv << if mo['use_fields'].present?
-                   extract_options(mo)
-                 else
-                   rows.first.keys
-                 end
-        end
+        csv << fields if boolify(mo['with_header']) && rows.first.is_a?(Hash)
         rows.each do |data|
-          csv << if data.is_a?(Hash)
-                   if mo['use_fields'].present?
-                     data.extract!(*extract_options(mo)).values
-                   else
-                     data.values
-                   end
-                 else
-                   data
-                 end
+          csv << (data.is_a?(Hash) ? data.values_at(*fields) : data)
         end
       end
       create_event payload: { mo['data_key'] => csv }
