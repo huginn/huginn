@@ -62,6 +62,22 @@ describe Agents::PeakDetectorAgent do
       expect(@agent.memory['peaks']['something'].length).to eq(1)
     end
 
+    it "finds peaks in a numeric group when the memory is reloaded between events" do
+      expect {
+        build_events(:keys => ['count'],
+                     :values => [5, 6, 4, 5, 4, 5, 15].map {|i| [i]},
+                     :pattern => { 'filter' => 42 }).each do |event|
+          @agent.receive([event])
+          @agent.save!
+          @agent.reload
+        end
+      }.to change { @agent.events.count }.by(1)
+
+      expect(@agent.events.last.payload).to include('peak' => 15.0, 'grouped_by' => '42')
+      expect(@agent.memory['data'].keys).to eq(['42'])
+      expect(@agent.memory['data']['42'].map(&:first)).to eq([5, 6, 4, 5, 4, 5, 15])
+    end
+
     it "keeps a rolling window of peaks" do
       @agent.options['min_peak_spacing_in_days'] = 1/24.0
       @agent.receive build_events(:keys => ['count'],
