@@ -1,14 +1,11 @@
-<% content_for :title, (@agent ? @agent.name + "'s " : "") + "Events" -%>
+<% content_for :title, @agent ? t('.agent_title', agent: @agent.name) : t('.title') -%>
 
 <div class='container'>
   <div class='row'>
     <div class='col-md-12'>
       <div class="page-header">
         <span class='h2'>
-          Your Events
-          <% if @agent %>
-            from <%= @agent.name %>
-          <% end %>
+          <%= @agent ? t('.agent_heading', agent: @agent.name) : t('.heading') %>
         </span>
         <% if @agent %>
           <%= render 'agents/mini_action_menu', agent: @agent, return_to: request.path %>
@@ -19,10 +16,10 @@
         <table class='table table-striped table-row-middle events'>
           <tr>
             <% unless @agent %>
-              <th>Source</th>
+              <th><%= t('.source') %></th>
             <% end %>
-            <th>Created</th>
-            <th>Payload</th>
+            <th><%= t('.created') %></th>
+            <th><%= t('.payload') %></th>
             <th></th>
           </tr>
 
@@ -32,13 +29,13 @@
             <% unless @agent %>
               <td><%= link_to event.agent.name, agent_path(event.agent, return: request.fullpath) %></td>
             <% end %>
-            <td title='<%= event.created_at %>'><%= time_ago_in_words event.created_at %> ago</td>
+            <td title='<%= event.created_at %>'><%= t('.time_ago', time: time_ago_in_words(event.created_at)) %></td>
             <td class='payload'><%= truncate event.payload.to_json, :length => 90, :omission => "" %></td>
             <td>
               <div class="btn-group btn-group-xs">
-                <%= link_to 'Show', event_path(event, return: request.fullpath), class: "btn btn-default" %>
-                <%= link_to 'Re-emit', reemit_event_path(event), method: :post, data: { confirm: 'Are you sure you want to duplicate this event and emit the new one now?' }, class: "btn btn-default" %>
-                <%= link_to 'Delete', event_path(event), method: :delete, data: { confirm: 'Are you sure?' }, class: "btn btn-default" %>
+                <%= link_to t('.show'), event_path(event, return: request.fullpath), class: "btn btn-default" %>
+                <%= link_to t('.reemit'), reemit_event_path(event), method: :post, data: { confirm: t('.confirm_reemit') }, class: "btn btn-default" %>
+                <%= link_to t('.delete'), event_path(event), method: :delete, data: { confirm: t('.confirm_delete') }, class: "btn btn-default" %>
               </div>
             </td>
           <% end %>
@@ -52,8 +49,8 @@
 
       <% if @agent %>
         <div class="btn-group">
-          <%= link_to icon_tag('glyphicon-chevron-left') + ' Back'.html_safe, filtered_agent_return_link || agents_path, class: "btn btn-default" %>
-          <%= link_to icon_tag('glyphicon-random') + ' See all events'.html_safe, events_path, class: "btn btn-default" %>
+          <%= link_to safe_join([icon_tag('glyphicon-chevron-left'), t('.back')], ' '), filtered_agent_return_link || agents_path, class: "btn btn-default" %>
+          <%= link_to safe_join([icon_tag('glyphicon-random'), t('.all_events')], ' '), events_path, class: "btn btn-default" %>
         </div>
       <% end %>
     </div>

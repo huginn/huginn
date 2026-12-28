@@ -13,6 +13,34 @@ describe EventsController do
       expect(assigns(:events).all? {|i| expect(i.user).to eq(users(:bob)) }).to be_truthy
     end
 
+    it "keeps the English heading and source column on the unfiltered list" do
+      sign_in users(:bob), scope: :user
+      get :index
+      page = Nokogiri::HTML(response.body)
+      expect(page.at_css('.page-header .h2').text.strip).to eq('Your Events')
+      expect(page.css('table.events th').map(&:text)).to include('Source')
+    end
+
+    it "lets a locale position the agent name and translate the re-emit prompt" do
+      # Drop the locale list cached by earlier requests before adding :xx.
+      I18n.reload!
+      I18n.backend.store_translations(:xx, events: { index: {
+        agent_title: '事件：%{agent}',
+        agent_heading: '%{agent} 的事件',
+        confirm_reemit: '重新发送这条事件吗？'
+      } })
+      agent = agents(:bob_website_agent)
+      sign_in users(:bob), scope: :user
+      I18n.with_locale(:xx) { get :index, params: { agent_id: agent } }
+
+      page = Nokogiri::HTML(response.body)
+      expect(page.title).to eq("事件：#{agent.name} - Huginn")
+      expect(page.at_css('.page-header .h2').text.strip).to eq("#{agent.name} 的事件")
+      expect(page.at_css('table.events a[data-method="post"]')['data-confirm']).to eq('重新发送这条事件吗？')
+    ensure
+      I18n.reload!
+    end
+
     it "can filter by Agent" do
       sign_in users(:bob), scope: :user
       get :index, params: {:agent_id => agents(:bob_website_agent)}
