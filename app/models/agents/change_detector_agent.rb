@@ -5,9 +5,18 @@ module Agents
     description <<~MD
       The Change Detector Agent receives a stream of events and emits a new event when a property of the received event changes.
 
-      `property` specifies a [Liquid](https://github.com/huginn/huginn/wiki/Formatting-Events-using-Liquid) template that expands to the property to be watched, where you can use a variable `last_property` for the last property value.  If you want to detect a new lowest price, try this: `{% assign drop = last_property | minus: price %}{% if last_property == blank or drop > 0 %}{{ price | default: last_property }}{% else %}{{ last_property }}{% endif %}`
+      `property` is a [Liquid](https://github.com/huginn/huginn/wiki/Formatting-Events-using-Liquid) template that produces the value to watch. Use `last_property` to access the previous value.
 
       `expected_update_period_in_days` is used to determine if the Agent is working.
+
+      To track the lowest price, configure the source Agent to send a numeric `price` field, for example `{"price": 100}`. Paste the following object into the JSON view of **Options**.
+
+          {
+            "property": "{% assign drop = last_property | minus: price %}{% if last_property == blank or drop > 0 %}{{ price | default: last_property }}{% else %}{{ last_property }}{% endif %}",
+            "expected_update_period_in_days": 1
+          }
+
+      The Agent forwards the first event and each event that sets a new low. For prices of `100`, `110`, `100` and `90`, it forwards the events for `100` and `90`.
 
       The resulting event will be a copy of the received event.
     MD
