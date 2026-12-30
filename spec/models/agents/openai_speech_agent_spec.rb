@@ -69,6 +69,12 @@ describe Agents::OpenaiSpeechAgent do
         expect(@checker).not_to be_valid
       end
 
+      it 'requires JSON output with gpt-transcribe' do
+        @checker.options.merge!('model' => 'gpt-transcribe', 'response_format' => 'vtt')
+        expect(@checker).not_to be_valid
+        expect(@checker.errors[:base]).to include('response_format for transcribe must be one of: json')
+      end
+
       it 'validates output_mode values' do
         @checker.options['output_mode'] = 'invalid'
         expect(@checker).not_to be_valid
@@ -76,6 +82,27 @@ describe Agents::OpenaiSpeechAgent do
     end
 
     describe '#check' do
+      it 'uses the new default model and sends the language hint as an array' do
+        @checker.options = @checker.default_options.merge(
+          'api_key' => 'test-api-key', 'audio_url' => 'https://example.com/audio.wav', 'language' => 'en'
+        )
+        @checker.save!
+
+        transcription = stub_request(:post, 'https://api.openai.com/v1/audio/transcriptions')
+          .with { |request|
+            env = Rack::MockRequest.env_for('/', method: 'POST', input: request.body,
+                                                'CONTENT_TYPE' => request.headers['Content-Type'])
+            form = Rack::Multipart.parse_multipart(env)
+            form.except('file') == { 'model' => 'gpt-transcribe', 'languages' => ['en'], 'response_format' => 'json' }
+          }
+          .to_return(body: { text: 'Hello.', languages: [{ code: 'en' }] }.to_json, status: 200,
+                     headers: { 'Content-Type' => 'application/json' })
+
+        expect { @checker.check }.to change { @checker.events.count }.by(1)
+        expect(transcription).to have_been_requested
+        expect(@checker.events.last.payload).to include('text' => 'Hello.', 'language' => 'en')
+      end
+
       it 'creates an event with transcription' do
         expect {
           @checker.check

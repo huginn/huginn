@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 module Agents
   class OpenaiSpeechAgent < Agent
     include OpenaiConcern
@@ -9,8 +11,10 @@ module Agents
     no_bulk_receive!
     default_schedule "never"
 
+    DEFAULT_TRANSCRIPTION_MODEL = "gpt-transcribe"
+
     description <<~MD
-      The OpenAI Speech Agent provides both **speech-to-text** (Whisper) and **text-to-speech** (TTS) capabilities using any OpenAI-compatible API.
+      The OpenAI Speech Agent provides **speech-to-text** and **text-to-speech** capabilities using an OpenAI-compatible API.
 
       It works with OpenAI, Azure OpenAI, and any other service exposing compatible `/v1/audio/transcriptions`, `/v1/audio/translations`, or `/v1/audio/speech` endpoints.
 
@@ -18,8 +22,8 @@ module Agents
 
       Set `mode` to one of:
 
-      * `transcribe` - Convert audio to text using the Whisper API (`/v1/audio/transcriptions`). Requires an audio file via `audio_url` or an incoming event with a `file_pointer`.
-      * `translate` - Translate audio to English text using the Whisper API (`/v1/audio/translations`). Same input requirements as `transcribe`.
+      * `transcribe` - Convert audio to text using `/v1/audio/transcriptions`. Requires an audio file via `audio_url` or an incoming event with a `file_pointer`.
+      * `translate` - Translate audio to English using the legacy `/v1/audio/translations` endpoint. Same input requirements as `transcribe`. OpenAI shuts down this endpoint on February 26, 2027.
       * `speak` - Convert text to audio using the TTS API (`/v1/audio/speech`). Requires `input_text`.
 
       ### Configuration
@@ -28,12 +32,12 @@ module Agents
       * `base_url` - The API base URL. The instance base URL is set by `OPENAI_BASE_URL` and defaults to `https://api.openai.com/v1`.
       * `organization` - (Optional) OpenAI organization ID.
       * `mode` - One of `transcribe`, `translate`, or `speak`.
-      * `model` - The model to use. For transcription/translation: `whisper-1`. For TTS: `tts-1` or `tts-1-hd`.
+      * `model` - The model to use. Defaults to `#{DEFAULT_TRANSCRIPTION_MODEL}` for transcription. Use `whisper-1` for the legacy translation endpoint or a speech model such as `tts-1` for TTS.
       * `audio_url` - (For transcribe/translate) URL of the audio file to process. Supports [Liquid](https://github.com/huginn/huginn/wiki/Formatting-Events-using-Liquid).
       * `input_text` - (For speak) The text to convert to speech. Supports Liquid.
       * `voice` - (For speak) The voice to use: `alloy`, `echo`, `fable`, `onyx`, `nova`, or `shimmer`.
-      * `response_format` - (Optional) For transcription: `json`, `text`, `srt`, `verbose_json`, or `vtt`. For TTS: `mp3`, `opus`, `aac`, `flac`, or `pcm`.
-      * `language` - (Optional, transcribe only) ISO-639-1 language code to improve accuracy.
+      * `response_format` - (Optional) Use `json` with `#{DEFAULT_TRANSCRIPTION_MODEL}`. Legacy transcription and translation models can also support `text`, `srt`, `verbose_json`, or `vtt`. For TTS: `mp3`, `opus`, `aac`, `flac`, or `pcm`.
+      * `language` - (Optional, transcribe only) ISO-639-1 language code to improve accuracy. The Agent sends it as a `languages` array for `#{DEFAULT_TRANSCRIPTION_MODEL}`.
       * `request_timeout` - (Optional) Timeout in seconds for API requests. Default: 60. Max: 600.
       * `output_mode` - (Optional) Set to `merge` to merge the original event payload into the emitted event. Default: `clean`.
       * `expected_receive_period_in_days` - How often you expect events to arrive.
@@ -50,6 +54,8 @@ module Agents
             "duration": 5.2,
             "full_response": { ... }
           }
+
+      With `#{DEFAULT_TRANSCRIPTION_MODEL}`, `full_response` contains the detected `languages` list when available. The event sets `language` when the API identifies exactly one language and leaves `duration` empty.
 
       **Speak mode** events look like:
 
@@ -70,7 +76,7 @@ module Agents
         'base_url' => '',
         'organization' => '',
         'mode' => 'transcribe',
-        'model' => 'whisper-1',
+        'model' => DEFAULT_TRANSCRIPTION_MODEL,
         'audio_url' => '{{ audio_url }}',
         'input_text' => '{{ text }}',
         'voice' => 'alloy',
@@ -99,7 +105,12 @@ module Agents
       if options['response_format'].present? && !options['response_format'].to_s.include?('{{')
         fmt = options['response_format'].to_s
         case mode
-        when 'transcribe', 'translate'
+        when 'transcribe'
+          formats = transcription_formats(options['model'])
+          unless formats.include?(fmt)
+            errors.add(:base, "response_format for transcribe must be one of: #{formats.join(', ')}")
+          end
+        when 'translate'
           unless TRANSCRIPTION_FORMATS.include?(fmt)
             errors.add(:base, "response_format for #{mode} must be one of: #{TRANSCRIPTION_FORMATS.join(', ')}")
           end
@@ -145,26 +156,46 @@ module Agents
 
     private
 
+    def transcription_formats(model)
+      model == DEFAULT_TRANSCRIPTION_MODEL ? ['json'] : TRANSCRIPTION_FORMATS
+    end
+
     def perform_transcription(event = nil)
+      opts = interpolated
+      model = opts['model']
+      fmt = opts['response_format'].presence || 'json'
+      if model == DEFAULT_TRANSCRIPTION_MODEL && fmt != 'json'
+        return error("response_format must be 'json' for #{model}")
+      end
+
       audio_data = fetch_audio(event)
       return unless audio_data
 
-      fmt = interpolated['response_format'].presence || 'json'
-
       form_data = {
         'file' => audio_data,
-        'model' => interpolated['model']
+        'model' => model,
+        'response_format' => fmt
       }
-      form_data['language'] = interpolated['language'] if interpolated['language'].present?
-      form_data['response_format'] = fmt
+      if (language_hint = opts['language'].presence)
+        if model == DEFAULT_TRANSCRIPTION_MODEL
+          form_data['languages'] = [language_hint]
+        else
+          form_data['language'] = language_hint
+        end
+      end
 
       response = openai_multipart_request('audio/transcriptions', form_data)
       return unless response
 
       if response.is_a?(Hash)
+        language = response['language']
+        if model == DEFAULT_TRANSCRIPTION_MODEL && response['languages']&.one?
+          language = response.dig('languages', 0, 'code')
+        end
+
         create_event payload: openai_base_payload(event).merge(
           'text' => response['text'],
-          'language' => response['language'],
+          'language' => language,
           'duration' => response['duration'],
           'full_response' => response
         )

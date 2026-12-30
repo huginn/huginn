@@ -85,6 +85,26 @@ describe Agents::OpenaiImageGenerationAgent do
   end
 
   describe '#check' do
+    it 'uses the new default model and omits legacy request fields' do
+      @checker.options = @checker.default_options.merge(
+        'api_key' => 'test-api-key', 'prompt' => 'A sunset', 'size' => '1536x1024',
+        'style' => 'vivid', 'response_format' => 'url'
+      )
+      @checker.save!
+
+      encoded_image = Base64.strict_encode64('image data')
+      generation = stub_request(:post, 'https://api.openai.com/v1/images/generations')
+        .with(body: { 'model' => 'gpt-image-2.6-sunburst', 'prompt' => 'A sunset', 'n' => 1,
+                      'size' => '1536x1024', 'quality' => 'auto' })
+        .to_return(body: { data: [{ b64_json: encoded_image }] }.to_json, status: 200,
+                   headers: { 'Content-Type' => 'application/json' })
+
+      expect { @checker.check }.to change { @checker.events.count }.by(1)
+      expect(generation).to have_been_requested
+      expect(@checker.events.last.payload).to include('image_base64' => encoded_image)
+      expect(@checker.events.last.payload).not_to have_key('image_url')
+    end
+
     it 'creates an event with image data' do
       expect {
         @checker.check
@@ -96,6 +116,8 @@ describe Agents::OpenaiImageGenerationAgent do
       expect(event.payload['prompt']).to eq('A beautiful sunset over the ocean')
       expect(event.payload['model']).to eq('dall-e-3')
       expect(event.payload['index']).to eq(0)
+      expect(WebMock).to have_requested(:post, 'https://api.openai.com/v1/images/generations')
+        .with(body: hash_including('quality' => 'standard', 'style' => 'vivid', 'response_format' => 'url'))
     end
   end
 

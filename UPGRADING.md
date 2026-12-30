@@ -4,6 +4,14 @@ This guide covers changes that may require configuration or data migration when 
 
 Before a database upgrade or column conversion, back up the database and plan a maintenance window with Huginn's web, scheduler, and worker processes stopped.  Keep the previous application version and a restorable database backup together.
 
+## OpenAI image generation and transcription models
+
+OpenAI retired `dall-e-2` and `dall-e-3` on May 12, 2026.  In an existing OpenAI Image Generation Agent that calls OpenAI, set `model` to `gpt-image-2.6-sunburst`, set `quality` to `auto` or leave it blank, and choose a size supported by that model.  Remove `style` and `response_format`, and describe the desired style in the prompt.  Update downstream Agents that read `image_url` to read `image_base64` instead.
+
+Before February 26, 2027, switch OpenAI Speech Agents in `transcribe` mode from `whisper-1` to `gpt-transcribe` and set `response_format` to `json`.  The `language` option still accepts a single language hint.  Downstream Agents that use subtitle formats, timestamps, or `duration` need a separate migration.
+
+OpenAI's `/v1/audio/translations` endpoint also shuts down on February 26, 2027.  The Speech Agent's `translate` mode still uses that endpoint.  OpenAI's replacement uses a [Realtime translation session](https://developers.openai.com/api/docs/guides/speech-to-text#translations).
+
 ## CSV Agent column selection
 
 In `serialize` mode, CSV Agent uses the same columns for every row of JSON objects in a batch.  With `use_fields` unset, it includes every key found in the batch, in the order the keys first appear.  A key that occurs only in a later event now adds a column.  Missing values produce empty cells, including when `with_header` is `false`.
