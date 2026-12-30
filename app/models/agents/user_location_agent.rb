@@ -16,6 +16,8 @@ module Agents
 
         If you want to require a certain distance traveled, set `min_distance` to the minimum distance, in meters. Note that GPS readings and the measurement itself aren't exact, so don't rely on this for precision filtering.
 
+        Both filters apply to incoming events and webhook requests.
+
         Locations are shown on an [OpenStreetMap](https://www.openstreetmap.org/) map.  To use Google Maps instead, set `api_key` to your [Google Maps JavaScript API key](https://developers.google.com/maps/documentation/javascript/get-api-key#key).
       MD
     end
@@ -62,17 +64,11 @@ module Agents
       end
     end
 
-    def receive_web_request(params, method, format)
-      params = params.stringify_keys
-      if method != 'post'
-        return ['Not Found', 404]
-      end
-      if interpolated['secret'] != params['secret']
-        return ['Not Authorized', 401]
-      end
+    def receive_web_request(params, method, _format)
+      return ['Not Found', 404] unless method == 'post'
+      return ['Not Authorized', 401] unless interpolated['secret'] == params['secret']
 
-      handle_payload params.except('secret')
-
+      handle_payload(params.except('secret'))
       ['ok', 200]
     end
 
@@ -80,35 +76,30 @@ module Agents
 
     def handle_payload(payload)
       location = Location.new(payload)
+      return unless location.present?
 
-      accuracy_field = interpolated[:accuracy_field].presence || "accuracy"
+      opts = interpolated
+      accuracy = payload[opts['accuracy_field'].presence || 'accuracy']
+      max_accuracy = opts['max_accuracy'].presence
+      return if max_accuracy && accuracy && accuracy.to_i >= max_accuracy.to_i
+      return unless far_enough?(location, opts['min_distance'].presence)
 
-      def accurate_enough?(payload, accuracy_field)
-        !interpolated[:max_accuracy].present? || !payload[accuracy_field] || payload[accuracy_field].to_i < interpolated[:max_accuracy].to_i
+      if max_accuracy && accuracy.blank?
+        log "Accuracy field missing; skipping accuracy filter"
       end
 
-      def far_enough?(location)
-        return true unless interpolated[:min_distance].present?
+      create_event(payload:, location:)
+      memory['last_location'] = payload
+    end
 
-        last_location = Location.new(memory['last_location'] || {})
-        return true if last_location.empty? # for the first run, before "last_location" exists
+    def far_enough?(location, min_distance)
+      return true unless min_distance
 
-        travel = Haversine.distance(
-          last_location.lat,
-          last_location.lng,
-          location.lat,
-          location.lng
-        ).to_meters
-        travel > interpolated[:min_distance].to_i
-      end
+      last_location = Location.new(memory['last_location'] || {})
+      return true unless last_location.present?
 
-      if location.present? && accurate_enough?(payload, accuracy_field) && far_enough?(location)
-        if interpolated[:max_accuracy].present? && !payload[accuracy_field].present?
-          log "Accuracy field missing; all locations will be kept"
-        end
-        create_event(payload:, location:)
-        memory["last_location"] = payload
-      end
+      distance = Haversine.distance(last_location.lat, last_location.lng, location.lat, location.lng)
+      distance.to_meters > min_distance.to_i
     end
   end
 end

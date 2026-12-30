@@ -231,6 +231,23 @@ describe WebRequestsController do
     expect(response).to be_not_found
   end
 
+  it "filters UserLocationAgent web requests using the configured accuracy field" do
+    location_agent = Agent.build_for_type("Agents::UserLocationAgent", users(:bob), name: "location",
+                                          options: { secret: "my_secret", accuracy_field: "estimate", max_accuracy: "50" })
+    location_agent.save!
+    coordinates = { user_id: location_agent.user_id, agent_id: location_agent.id, secret: "my_secret", latitude: 45, longitude: 123 }
+
+    expect {
+      post :handle_request, params: coordinates.merge(estimate: "100")
+    }.not_to change { location_agent.events.count }
+    expect(response).to have_http_status(:ok)
+
+    expect {
+      post :handle_request, params: coordinates.merge(estimate: "10")
+    }.to change { location_agent.events.count }.by(1)
+    expect(response).to have_http_status(:ok)
+  end
+
   describe "legacy update_location endpoint" do
     before do
       @agent = Agent.build_for_type("Agents::UserLocationAgent", users(:bob), name: "something", options: { secret: "my_secret" })
