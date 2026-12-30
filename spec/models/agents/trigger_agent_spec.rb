@@ -180,6 +180,12 @@ describe Agents::TriggerAgent do
       }.to change { Event.count }.by(1)
     end
 
+    it "does not interpret a null regex as an empty pattern" do
+      @checker.options['rules'].first['value'] = nil
+
+      expect { @checker.receive([@event]) }.to raise_error(TypeError)
+    end
+
     it "handles negated regex" do
       @event.payload['foo']['bar']['baz'] = "a2b"
       @checker.options['rules'][0] = {
@@ -305,6 +311,16 @@ describe Agents::TriggerAgent do
       expect {
         @checker.receive([@event])
       }.to change { Event.count }.by(1)
+    end
+
+    it "does not match a null rule value against an empty or missing field" do
+      @checker.options['rules'].first.merge!('type' => "field==value", 'value' => nil)
+
+      @event.payload['foo']['bar']['baz'] = ""
+      expect { @checker.receive([@event]) }.not_to(change { Event.count })
+
+      @event.payload['foo']['bar'].delete('baz')
+      expect { @checker.receive([@event]) }.not_to(change { Event.count })
     end
 
     it "handles negated comparisons" do
