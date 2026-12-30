@@ -78,6 +78,7 @@ Rails.application.routes.draw do
       delete :destroy_failed
       delete :destroy_all
       post :retry_queued
+      post :retry_failed
     end
   end
 

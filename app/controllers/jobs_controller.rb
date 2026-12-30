@@ -33,9 +33,7 @@ class JobsController < ApplicationController
       next false if running?
 
       attributes = { run_at: Time.current, last_error: nil }
-      if @job.failed_at?
-        attributes.merge!(attempts: 0, failed_at: nil, locked_at: nil, locked_by: nil)
-      end
+      attributes.merge!(failed_job_reset) if @job.failed_at?
       @job.update!(attributes)
     }
 
@@ -59,6 +57,15 @@ class JobsController < ApplicationController
     end
   end
 
+  def retry_failed
+    Delayed::Job.failed_jobs.update_all(failed_job_reset.merge(run_at: Time.current, last_error: nil))
+
+    respond_to do |format|
+      format.html { redirect_to jobs_path, notice: "Failed jobs enqueued." }
+      format.json { head :no_content }
+    end
+  end
+
   def destroy_failed
     Delayed::Job.where.not(failed_at: nil).delete_all
 
@@ -78,6 +85,10 @@ class JobsController < ApplicationController
   end
 
   private
+
+  def failed_job_reset
+    { attempts: 0, failed_at: nil, locked_at: nil, locked_by: nil }
+  end
 
   def running?
     (@job.locked_at || @job.locked_by) && @job.failed_at.nil?
