@@ -120,4 +120,72 @@ describe Agents::UserLocationAgent do
       @agent.receive([event])
     }.to change { @agent.events.count }.by(0)
   end
+
+  describe 'with positions less than a degree apart' do
+    def receive(payload)
+      @agent.receive([Event.new(agent: agents(:bob_weather_agent), payload:)])
+    end
+
+    before do
+      receive({ 'latitude' => '37.10000', 'longitude' => '-122.10000' })
+    end
+
+    it 'creates an event when the distance is longer than min_distance' do
+      # about 111 meters to the north
+      expect {
+        receive({ 'latitude' => '37.10100', 'longitude' => '-122.10000' })
+      }.to change { @agent.events.count }.by(1)
+    end
+
+    it 'does not create an event when the distance is shorter than min_distance' do
+      # about 11 meters to the north
+      expect {
+        receive({ 'latitude' => '37.10010', 'longitude' => '-122.10000' })
+      }.not_to(change { @agent.events.count })
+    end
+
+    it 'does not create an event for a short move across a whole degree' do
+      receive({ 'latitude' => '37.99995', 'longitude' => '-122.10000' })
+
+      expect {
+        receive({ 'latitude' => '38.00005', 'longitude' => '-122.10000' })
+      }.not_to(change { @agent.events.count })
+    end
+
+    it 'supports the short names of the coordinates' do
+      receive({ 'lat' => '40.10000', 'lng' => '-122.10000' })
+
+      expect {
+        receive({ 'lat' => '40.10010', 'lng' => '-122.10000' })
+      }.not_to(change { @agent.events.count })
+      expect {
+        receive({ 'lat' => '40.10100', 'lng' => '-122.10000' })
+      }.to change { @agent.events.count }.by(1)
+    end
+  end
+
+  describe 'filtering locations of web requests' do
+    def post_location(params)
+      @agent.receive_web_request({ 'secret' => 'my_secret', **params }, 'post', 'application/json')
+    end
+
+    it 'does not create an event when too inaccurate' do
+      expect {
+        post_location({ 'latitude' => '45', 'longitude' => '123', 'accuracy' => '100' })
+      }.not_to(change { @agent.events.count })
+    end
+
+    it 'does not create an event when too close' do
+      post_location({ 'latitude' => '45.10000', 'longitude' => '123.10000' })
+      @agent.save!
+      @agent.reload
+
+      expect {
+        post_location({ 'latitude' => '45.10010', 'longitude' => '123.10000' })
+      }.not_to(change { @agent.events.count })
+      expect {
+        post_location({ 'latitude' => '45.10100', 'longitude' => '123.10000' })
+      }.to change { @agent.events.count }.by(1)
+    end
+  end
 end
