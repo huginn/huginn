@@ -2,6 +2,23 @@
 # See https://github.com/svenfuchs/rails-i18n/tree/master/rails%2Flocale for starting points.
 
 en:
+  events:
+    index:
+      title: "Events"
+      agent_title: "%{agent}'s Events"
+      heading: "Your Events"
+      agent_heading: "Your Events from %{agent}"
+      source: "Source"
+      created: "Created"
+      payload: "Payload"
+      time_ago: "%{time} ago"
+      show: "Show"
+      reemit: "Re-emit"
+      confirm_reemit: "Are you sure you want to duplicate this event and emit the new one now?"
+      delete: "Delete"
+      confirm_delete: "Are you sure?"
+      back: "Back"
+      all_events: "See all events"
   layouts:
     navigation:
       toggle_navigation: "Toggle navigation"
