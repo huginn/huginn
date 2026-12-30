@@ -27,3 +27,7 @@ Step-by-step instructions to install Huginn from source on a Debian or Ubuntu se
 ### Hosting providers
 
 - [Sponsored hosting providers](sponsors.md) Managed Huginn hosting offered by sponsors, and the listing policy
+
+## Website Agent examples
+
+- [Keep each OPML feed with its category](agents/opml.md)

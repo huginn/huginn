@@ -858,6 +858,29 @@ describe Agents::WebsiteAgent do
           @checker.save!
         end
 
+        it "extracts each feed with its nearest category, even across nested OPML folders" do
+          stub_request(:get, @checker.options['url']).to_return(body: <<~XML)
+            <opml><body>
+              <outline text="News">
+                <outline xmlUrl="first"/>
+                <outline xmlUrl="second"/>
+                <outline text="Local"><outline xmlUrl="third"/></outline>
+              </outline>
+              <outline xmlUrl="fourth"/>
+            </body></opml>
+          XML
+          @checker.options['extract'] = {
+            'category' => { 'xpath' => '//outline[@xmlUrl]', 'value' => 'string(ancestor::outline[@text][1]/@text)' },
+            'feed' => { 'xpath' => '//outline[@xmlUrl]', 'value' => '@xmlUrl' }
+          }
+
+          @checker.check
+
+          expect(@checker.events.map { |event| event.payload.values_at('feed', 'category') }).to match_array(
+            [['first', 'News'], ['second', 'News'], ['third', 'Local'], ['fourth', '']]
+          )
+        end
+
         it "works with XPath" do
           expect {
             @checker.check
