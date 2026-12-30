@@ -167,6 +167,25 @@ describe Agents::TriggerAgent do
       }.to change { Event.count }.by(1)
     end
 
+    it "handles regex with a number" do
+      @event.payload['foo']['bar']['baz'] = 404
+      @checker.options['rules'].first['value'] = 500
+      expect {
+        @checker.receive([@event])
+      }.not_to(change { Event.count })
+
+      @checker.options['rules'].first['value'] = 404
+      expect {
+        @checker.receive([@event])
+      }.to change { Event.count }.by(1)
+    end
+
+    it "does not interpret a null regex as an empty pattern" do
+      @checker.options['rules'].first['value'] = nil
+
+      expect { @checker.receive([@event]) }.to raise_error(TypeError)
+    end
+
     it "handles negated regex" do
       @event.payload['foo']['bar']['baz'] = "a2b"
       @checker.options['rules'][0] = {
@@ -268,6 +287,42 @@ describe Agents::TriggerAgent do
       }.to change { Event.count }.by(1)
     end
 
+    it "handles exact comparisons with numbers and booleans" do
+      @event.payload['foo']['bar']['baz'] = 200
+      @checker.options['rules'].first['type'] = "field==value"
+
+      @checker.options['rules'].first['value'] = 404
+      expect {
+        @checker.receive([@event])
+      }.not_to(change { Event.count })
+
+      @checker.options['rules'].first['value'] = 200
+      expect {
+        @checker.receive([@event])
+      }.to change { Event.count }.by(1)
+
+      @checker.options['rules'].first['value'] = [200, 201]
+      expect {
+        @checker.receive([@event])
+      }.to change { Event.count }.by(1)
+
+      @event.payload['foo']['bar']['baz'] = false
+      @checker.options['rules'].first['value'] = false
+      expect {
+        @checker.receive([@event])
+      }.to change { Event.count }.by(1)
+    end
+
+    it "does not match a null rule value against an empty or missing field" do
+      @checker.options['rules'].first.merge!('type' => "field==value", 'value' => nil)
+
+      @event.payload['foo']['bar']['baz'] = ""
+      expect { @checker.receive([@event]) }.not_to(change { Event.count })
+
+      @event.payload['foo']['bar'].delete('baz')
+      expect { @checker.receive([@event]) }.not_to(change { Event.count })
+    end
+
     it "handles negated comparisons" do
       @event.payload['foo']['bar']['baz'] = "hello world"
       @checker.options['rules'].first['type'] = "field!=value"
@@ -317,6 +372,21 @@ describe Agents::TriggerAgent do
 
       @checker.options['rules'].first['value'] = ["hello there", "hello here"]
 
+      expect {
+        @checker.receive([@event])
+      }.to change { Event.count }.by(1)
+    end
+
+    it "handles array of `not in` comparisons with numbers" do
+      @event.payload['foo']['bar']['baz'] = 1
+      @checker.options['rules'].first['type'] = "not in"
+
+      @checker.options['rules'].first['value'] = [1, 2]
+      expect {
+        @checker.receive([@event])
+      }.not_to(change { Event.count })
+
+      @checker.options['rules'].first['value'] = [2, 3]
       expect {
         @checker.receive([@event])
       }.to change { Event.count }.by(1)

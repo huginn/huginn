@@ -32,7 +32,7 @@ module Agents
 
       In any `type` including regex Liquid variables can be used normally. To search for just a word matching the concatenation of `foo` and variable `bar` would use `value` of `foo{{bar}}`. Note that starting/ending delimiters like `/` or `|` are not required for regex.
 
-      The `value` can be a single value or an array of values. In the case of an array, all items must be strings, and if one or more values match, then the rule matches. Note: avoid using `field!=value` with arrays, you should use `not in` instead.
+      The `value` can be a single value or an array of values. Equality, membership, and regex rules also accept numbers and booleans, which they compare as strings. In the case of an array, if one or more values match, then the rule matches. Note: avoid using `field!=value` with arrays, you should use `not in` instead.
 
       By default, all rules must match for the Agent to trigger. You can switch this so that only one rule must match by
       setting `must_match` to `1`.
@@ -117,16 +117,16 @@ module Agents
           rule_values = [rule_values] unless rule_values.is_a?(Array)
 
           if rule['type'] == 'not in'
-            !rule_values.include?(value_at_path.to_s)
+            !rule_values.map { string_rule_value(it) }.include?(value_at_path.to_s)
           elsif rule['type'] == 'field==value'
-            rule_values.include?(value_at_path.to_s)
+            rule_values.map { string_rule_value(it) }.include?(value_at_path.to_s)
           else
             rule_values.any? do |rule_value|
               case rule['type']
               when "regex"
-                value_at_path.to_s =~ Regexp.new(rule_value, Regexp::IGNORECASE)
+                value_at_path.to_s =~ Regexp.new(string_rule_value(rule_value), Regexp::IGNORECASE)
               when "!regex"
-                value_at_path.to_s !~ Regexp.new(rule_value, Regexp::IGNORECASE)
+                value_at_path.to_s !~ Regexp.new(string_rule_value(rule_value), Regexp::IGNORECASE)
               when "field>value"
                 value_at_path.to_f > rule_value.to_f
               when "field>=value"
@@ -154,6 +154,15 @@ module Agents
         end
 
         create_event(payload:)
+      end
+    end
+
+    private def string_rule_value(value)
+      case value
+      when Numeric, true, false
+        value.to_s
+      else
+        value
       end
     end
 
