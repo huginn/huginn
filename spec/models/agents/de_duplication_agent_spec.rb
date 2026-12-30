@@ -122,6 +122,29 @@ describe Agents::DeDuplicationAgent do
       expect(@checker.memory['properties']).to eq(["2014-07-01", "2014-07-02", "2014-07-05"])
     end
 
+    it "only remembers the last lookback properties after the lookback is lowered" do
+      @checker.options['lookback'] = 0
+      %w[a b c d e].each do |output|
+        @event.payload[:output] = output
+        @checker.receive([@event])
+      end
+      expect(@checker.memory['properties']).to eq(%w[a b c d e])
+
+      @checker.options['lookback'] = 3
+
+      @event.payload[:output] = "a"
+      expect {
+        @checker.receive([@event])
+      }.to change(Event, :count).by(1)
+      expect(@checker.memory['properties']).to eq(%w[d e a])
+
+      @event.payload[:output] = "f"
+      expect {
+        @checker.receive([@event])
+      }.to change(Event, :count).by(1)
+      expect(@checker.memory['properties']).to eq(%w[e a f])
+    end
+
     it "should hash the value if its longer then 10 chars" do
       @event.payload[:output] = "01234567890"
       expect {

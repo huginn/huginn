@@ -69,6 +69,9 @@ module Agents
         property = get_hash(opts['property'])
       end
 
+      lookback = opts['lookback'].to_i
+      forget_old_properties(lookback)
+
       if is_unique?(property)
         outbound_event = create_event payload: event.payload
 
@@ -77,7 +80,7 @@ module Agents
           inbound_event: event,
           outbound_event:
         )
-        update_memory(property, opts['lookback'].to_i)
+        update_memory(property, lookback)
       else
         log("Not propagating as incoming event is a duplicate.", inbound_event: event)
       end
@@ -96,10 +99,15 @@ module Agents
     end
 
     def update_memory(property, amount)
-      if amount != 0 && memory['properties'].length == amount
-        memory['properties'].shift
-      end
       memory['properties'].push(property)
+      forget_old_properties(amount)
+    end
+
+    # Keep only the last `amount` properties.  The memory can hold
+    # more than that when `lookback` has been lowered.
+    def forget_old_properties(amount)
+      excess = memory['properties'].length - amount
+      memory['properties'].shift(excess) if amount > 0 && excess > 0
     end
   end
 end
