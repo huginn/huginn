@@ -2,11 +2,18 @@
 
 | Date       | Changes                                                                                                      |
 |------------|--------------------------------------------------------------------------------------------------------------|
+| 2026-12-31 | Default to GPT Image 2.6 Sunburst for OpenAI image generation and GPT-Transcribe for file transcription.  GPT Image emits `image_base64`.  See the [upgrade notes](UPGRADING.md#openai-image-generation-and-transcription-models) for Agents using DALL-E or Whisper. [#3866](https://github.com/huginn/huginn/issues/3866) |
+| 2026-12-31 | Apply UserLocationAgent's accuracy and distance filters to webhook locations and calculate distance from the full coordinates.  Existing configured limits can now cause webhook locations to be dropped. [#3897](https://github.com/huginn/huginn/pull/3897) |
+| 2026-12-31 | Provide a complete JSON options example for finding new lowest prices with ChangeDetectorAgent. [#3896](https://github.com/huginn/huginn/pull/3896) |
+| 2026-12-31 | Preserve PeakDetectorAgent history for numeric groups when Agent memory is saved and reloaded. [#3895](https://github.com/huginn/huginn/pull/3895) |
+| 2026-12-30 | Support numbers and booleans in TriggerAgent equality, membership, and regular expression rules.  Existing rules that use these values may match differently after upgrading. [#3894](https://github.com/huginn/huginn/pull/3894) |
+| 2026-12-30 | Translate the Events list through Rails I18n, including headings, column labels, and action prompts. [#3892](https://github.com/huginn/huginn/pull/3892) |
+| 2026-12-30 | Remove the npm build cache from both production Docker images. [#3893](https://github.com/huginn/huginn/pull/3893) |
 | 2026-12-26 | Include `[info]` or `[error]` in Agent log lines written to standard output.  If your log parser matches `Agent#123:`, update it to handle `Agent#123 [info]:` and `Agent#123 [error]:`. [#3879](https://github.com/huginn/huginn/pull/3879) |
 | 2026-12-26 | Make SlackAgent's `channel` optional.  Leave it blank to use the webhook's configured channel. [#3887](https://github.com/huginn/huginn/pull/3887) |
 | 2026-12-26 | Keep CSV Agent values under the correct columns when events have missing fields or list fields in a different order.  Without `use_fields`, include every field in the batch.  See the [upgrade notes](UPGRADING.md#csv-agent-column-selection) for fixed-column exports. [#3889](https://github.com/huginn/huginn/pull/3889) |
 | 2026-12-26 | Apply a 64 MiB soft memory limit to JavaScriptAgent runs and a five-second timeout per JavaScript evaluation during dry runs.  Thanks to [@yalinGenc704](https://github.com/yalinGenc704) for reporting the dry-run issue. |
-| 2026-12-26 | Return HTTP 503 from Agent web endpoints when the Agent is busy, so requests can be retried. |
+| 2026-12-26 | Return HTTP 503 from Agent web endpoints when the Agent is busy, so requests can be retried. [GHSA-cvgf-7q9m-9gxm](https://github.com/huginn/huginn/security/advisories/GHSA-cvgf-7q9m-9gxm) |
 | 2026-12-26 | Keep Node.js and compilers in the Docker build stages and ship precompiled assets and both MySQL and PostgreSQL adapters in the runtime images.  On arm64, the single-process image is about 31% smaller and the multi-process image about 20% smaller than the previous GHCR images. [#3891](https://github.com/huginn/huginn/pull/3891) |
 | 2026-12-26 | Pin Docker build inputs and publish SBOMs and build provenance for amd64 and arm64.  Sign the image digests with GitHub artifact attestations and verify and test the images by digest before applying release tags. [#3891](https://github.com/huginn/huginn/pull/3891) |
 | 2026-12-26 | Add a web health check to the multi-process Docker image and update the Docker usage examples to use user-defined networks. [#3868](https://github.com/huginn/huginn/pull/3868) [#3869](https://github.com/huginn/huginn/pull/3869) |
