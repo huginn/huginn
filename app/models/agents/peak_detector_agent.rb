@@ -138,7 +138,8 @@ module Agents
 
     def group_for(event)
       group_by_path = interpolated['group_by_path'].presence
-      (group_by_path && value_at(event.payload, group_by_path)) || 'no_group'
+      # Memory is stored as JSON, where keys are always strings
+      ((group_by_path && value_at(event.payload, group_by_path)) || 'no_group').to_s
     end
 
     def remember(group, event)
