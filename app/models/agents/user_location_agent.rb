@@ -63,15 +63,15 @@ module Agents
     end
 
     def receive_web_request(params, method, format)
-      params = params.symbolize_keys
+      params = params.stringify_keys
       if method != 'post'
         return ['Not Found', 404]
       end
-      if interpolated['secret'] != params[:secret]
+      if interpolated['secret'] != params['secret']
         return ['Not Authorized', 401]
       end
 
-      handle_payload params.except(:secret)
+      handle_payload params.except('secret')
 
       ['ok', 200]
     end
@@ -87,21 +87,22 @@ module Agents
         !interpolated[:max_accuracy].present? || !payload[accuracy_field] || payload[accuracy_field].to_i < interpolated[:max_accuracy].to_i
       end
 
-      def far_enough?(payload)
-        if memory['last_location'].present?
-          travel = Haversine.distance(
-            memory['last_location']['latitude'].to_i,
-            memory['last_location']['longitude'].to_i,
-            payload['latitude'].to_i,
-            payload['longitude'].to_i
-          ).to_meters
-          !interpolated[:min_distance].present? || travel > interpolated[:min_distance].to_i
-        else # for the first run, before "last_location" exists
-          true
-        end
+      def far_enough?(location)
+        return true unless interpolated[:min_distance].present?
+
+        last_location = Location.new(memory['last_location'] || {})
+        return true if last_location.empty? # for the first run, before "last_location" exists
+
+        travel = Haversine.distance(
+          last_location.lat,
+          last_location.lng,
+          location.lat,
+          location.lng
+        ).to_meters
+        travel > interpolated[:min_distance].to_i
       end
 
-      if location.present? && accurate_enough?(payload, accuracy_field) && far_enough?(payload)
+      if location.present? && accurate_enough?(payload, accuracy_field) && far_enough?(location)
         if interpolated[:max_accuracy].present? && !payload[accuracy_field].present?
           log "Accuracy field missing; all locations will be kept"
         end
