@@ -16,7 +16,7 @@ module Agents
 
       `method` specifies if it should be...
 
-      * `percentage_change` eg. Previous value was `160`, new value is `116`. Percentage change is `-27.5`
+      * `percentage_change` eg. Previous value was `160`, new value is `116`. Percentage change is `-27.5`.  When the previous value is `0`, the change is `0.0` if the new value is also `0`, and `null` otherwise.
       * `decimal_difference` eg. Previous value was `5.5`, new value is `15.2`. Difference is `9.7`
       * `integer_difference` eg. Previous value was `50`, new value is `40`. Difference is `-10`
 
@@ -101,6 +101,7 @@ module Agents
 
     def calculate_percentage_change(new_value, dec_pre)
       return 0.0 if last_value.nil?
+      return new_value.to_f.zero? ? 0.0 : nil if last_value.to_f.zero?
 
       (((new_value.to_f / last_value.to_f) * 100) - 100).round(dec_pre.to_i)
     end

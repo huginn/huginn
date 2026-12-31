@@ -128,5 +128,31 @@ describe Agents::AttributeDifferenceAgent do
       }.to change(Event, :count).by(1)
       expect(Event.last.payload[:rate_diff]).to eq(63.63636)
     end
+
+    it 'creates event with null for percentage_change when the last value was zero' do
+      @checker.options[:method] = 'percentage_change'
+      @checker.receive([create_event('0')])
+
+      @checker.receive([create_event('5')])
+      expect(Event.last.payload).to eq({ 'rate' => '5', 'rate_diff' => nil })
+
+      @checker.receive([create_event('6')])
+      expect(Event.last.payload).to eq({ 'rate' => '6', 'rate_diff' => 20.0 })
+    end
+
+    it 'creates event with zero for percentage_change when both values are zero' do
+      @checker.options[:method] = 'percentage_change'
+      @checker.receive([create_event('0')])
+
+      @checker.receive([create_event('0')])
+      expect(Event.last.payload).to eq({ 'rate' => '0', 'rate_diff' => 0.0 })
+    end
+
+    it 'keeps working when the last value was zero and decimal_precision is zero' do
+      @checker.options[:method] = 'percentage_change'
+      @checker.options[:decimal_precision] = 0
+      @checker.receive([create_event('0'), create_event('5'), create_event('6')])
+      expect(Event.last.payload[:rate_diff]).to eq(20)
+    end
   end
 end
