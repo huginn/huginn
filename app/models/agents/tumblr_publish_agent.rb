@@ -116,7 +116,7 @@ module Agents
           post = publish_post(blog_name, post_type, options)
           if !post.key?(:id)
             log("Failed to create #{post_type} post on #{blog_name}: #{post.to_json}, options: #{options.to_json}")
-            return
+            next
           end
           expanded_post = get_post(blog_name, post[:id])
           create_event payload: {

@@ -82,6 +82,17 @@ describe Agents::TumblrPublishAgent do
         Agents::TumblrPublishAgent.async_receive(@checker.id, [@event.id])
         expect(@checker.events.count).to eq(0)
       end
+
+      it 'publishes the remaining events after one fails' do
+        failed_event = @event.dup.tap(&:save!)
+        allow_any_instance_of(Agents::TumblrPublishAgent).to receive(:publish_post)
+          .and_return({ status: 401, msg: "Not Authorized" }, { id: "5" })
+        allow_any_instance_of(Agents::TumblrPublishAgent).to receive(:get_post).and_return({ id: 5 })
+
+        Agents::TumblrPublishAgent.async_receive(@checker.id, [failed_event.id, @event.id])
+        expect(@checker.events.count).to eq(1)
+        expect(@checker.events.first.payload['post_id']).to eq('5')
+      end
     end
   end
 end
