@@ -19,6 +19,19 @@ en:
       confirm_delete: "Are you sure?"
       back: "Back"
       all_events: "See all events"
+    show:
+      title: "Event %{id}"
+      heading: "Event from %{agent}"
+      expires_in: "Expires in:"
+      never: "never"
+      payload: "Payload:"
+      latitude: "Lat:"
+      longitude: "Lng:"
+      back: "Back"
+      reemit: "Re-emit"
+      confirm_reemit: "Are you sure you want to duplicate this event and emit the new one now?"
+      delete: "Delete"
+      confirm_delete: "Are you sure?"
   layouts:
     navigation:
       toggle_navigation: "Toggle navigation"
