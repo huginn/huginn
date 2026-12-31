@@ -29,7 +29,8 @@ module Agents
       * `ladder` (default) - emit the top `limit` bots on the public ladder
         (rank, bot, version, handle, agent, model, score, rating, wins/losses/draws).
       * `bot` - emit the profile of the bot named by `bot_name`, including its
-        per-theater rank, score, rating and win/loss/draw record.
+        active version's score, rating and win/loss/draw record and its
+        ladder ranks.
       * `live` - emit the matches currently running, with both bots and a
         watch URL for each match.
 
@@ -60,7 +61,7 @@ module Agents
           }
 
       A `bot` event carries the bot profile fields (`name`, `handle`, `agent`,
-      `model`, `theaters`, ...). A `live` event carries `matches`, each with
+      `model`, `active_version`, `ladders`, ...). A `live` event carries `matches`, each with
       `id`, `ladder`, `a`/`b` bot summaries and `watch_url`.
     MD
 
@@ -106,12 +107,17 @@ module Agents
     private
 
     def limit
-      [[interpolated['limit'].to_i, 1].max, 100].min
+      value = interpolated['limit'].presence&.to_i
+      value = 10 if value.nil? || value < 1
+      [value, 100].min
     end
 
     def fetch_json(path)
       response = faraday.get("#{API_BASE}#{path}")
-      return nil unless response.success?
+      unless response.success?
+        error("battle.training request failed: HTTP #{response.status} for #{path}")
+        return nil
+      end
 
       JSON.parse(response.body)
     rescue StandardError => e
@@ -136,7 +142,18 @@ module Agents
       data = fetch_json("/api/bots/#{URI.encode_www_form_component(bot_name)}")
       return nil if data.nil?
 
-      data.slice('name', 'handle', 'agent', 'model', 'theater', 'theaters', 'honours')
+      # The live API leaves 'theaters' empty; rating/record live on the
+      # active entry of 'versions' and rank on 'ladders'.
+      versions = Array(data['versions'])
+      active = versions.find { |v| v['active'] } || versions.first || {}
+      profile = data.slice('name', 'handle', 'agent', 'model', 'theater', 'honours')
+      profile['active_version'] =
+        active.slice('label', 'score', 'rating', 'games', 'wins', 'losses', 'draws')
+      profile['ladders'] = Array(data['ladders']).map do |entry|
+        entry.slice('ladder', 'rank', 'of', 'score', 'rating', 'games',
+                    'wins', 'losses', 'draws')
+      end
+      profile
     end
 
     def live_payload
@@ -150,7 +167,7 @@ module Agents
           'status' => match['status'],
           'a' => match.dig('a', 'bot'),
           'b' => match.dig('b', 'bot'),
-          'watch_url' => "https://battle.training/matches/#{match['id']}",
+          'watch_url' => match['watch_url'] || "https://battle.training/watch?match=#{match['id']}",
         }
       end
       { 'matches' => matches }

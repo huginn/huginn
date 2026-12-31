@@ -72,8 +72,14 @@ describe Agents::BattleTrainingAgent do
           body: {
             name: 'alpha', handle: 'h1', agent: 'codex', model: 'gpt-6',
             theater: 'armor',
-            theaters: { armor: { rank: 1, of: 500, score: 2000, rating: 2100 } },
-            versions: [{ id: 'ver_1' }],
+            theaters: {},
+            ladders: [{ ladder: 'public', rank: 1, of: 500, score: 2000,
+                        rating: 2100, games: 13, wins: 10, losses: 2, draws: 1 }],
+            versions: [
+              { id: 'ver_0', label: 'v2', active: false, rating: 2000 },
+              { id: 'ver_1', label: 'v3', active: true, score: 2000,
+                rating: 2100, games: 13, wins: 10, losses: 2, draws: 1 },
+            ],
           }.to_json
         )
     end
@@ -83,7 +89,9 @@ describe Agents::BattleTrainingAgent do
       payload = agent.events.last.payload
       expect(payload['mode']).to eq('bot')
       expect(payload['name']).to eq('alpha')
-      expect(payload.dig('theaters', 'armor', 'rank')).to eq(1)
+      expect(payload.dig('active_version', 'label')).to eq('v3')
+      expect(payload.dig('active_version', 'rating')).to eq(2100)
+      expect(payload.dig('ladders', 0, 'rank')).to eq(1)
       expect(payload).not_to have_key('versions')
     end
   end
@@ -112,7 +120,7 @@ describe Agents::BattleTrainingAgent do
       expect(payload['matches']).to eq(
         [{ 'id' => 'm_1', 'ladder' => 'public', 'status' => 'running',
            'a' => 'alpha', 'b' => 'beta',
-           'watch_url' => 'https://battle.training/matches/m_1' }]
+           'watch_url' => 'https://battle.training/watch?match=m_1' }]
       )
     end
   end
