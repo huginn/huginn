@@ -514,6 +514,15 @@ describe Agents::RssAgent do
     end
   end
 
+  it "keeps authors as strings in both text and native JSON event payloads" do
+    author = FeedjiraExtension::Author.new("Editor", "editor@example.org", "https://example.org")
+    payload = { "authors" => [author] }
+    expected = { "authors" => ["Editor <editor@example.org> (https://example.org)"] }
+
+    expect(JSON.parse(JsonWithIndifferentAccess.dump(payload))).to eq(expected)
+    expect(JSON.parse(JsonSerializedField::NativeType.new.serialize(payload))).to eq(expected)
+  end
+
   describe 'logging errors with the feed url' do
     it 'includes the feed URL when an exception is raised' do
       expect(Feedjira).to receive(:parse).with(anything) { raise StandardError.new("Some error!") }
