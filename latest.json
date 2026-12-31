@@ -1,12 +1,11 @@
 {
   "schema_version": 1,
-  "collected_at": "2026-12-30T17:51:59.525164Z",
+  "collected_at": "2026-12-31T17:51:29.266315Z",
   "images": {
     "ghcr.io/huginn/huginn": {
-      "count": 1334645,
+      "count": 1336783,
       "source": "https://github.com/huginn/huginn/pkgs/container/huginn",
       "daily_downloads": {
-        "2026-12-01": 1560,
         "2026-12-02": 1546,
         "2026-12-03": 1664,
         "2026-12-04": 1668,
@@ -35,14 +34,14 @@
         "2026-12-27": 3538,
         "2026-12-28": 3040,
         "2026-12-29": 2167,
-        "2026-12-30": 2412
+        "2026-12-30": 2920,
+        "2026-12-31": 1630
       }
     },
     "ghcr.io/huginn/huginn-single-process": {
-      "count": 165881,
+      "count": 166498,
       "source": "https://github.com/huginn/huginn/pkgs/container/huginn-single-process",
       "daily_downloads": {
-        "2026-12-01": 386,
         "2026-12-02": 321,
         "2026-12-03": 395,
         "2026-12-04": 462,
@@ -71,14 +70,14 @@
         "2026-12-27": 518,
         "2026-12-28": 538,
         "2026-12-29": 509,
-        "2026-12-30": 634
+        "2026-12-30": 848,
+        "2026-12-31": 403
       }
     },
     "ghcr.io/huginn/huginn-test": {
-      "count": 3245,
+      "count": 3249,
       "source": "https://github.com/huginn/huginn/pkgs/container/huginn-test",
       "daily_downloads": {
-        "2026-12-01": 0,
         "2026-12-02": 3,
         "2026-12-03": 2,
         "2026-12-04": 364,
@@ -107,15 +106,16 @@
         "2026-12-27": 0,
         "2026-12-28": 0,
         "2026-12-29": 4,
-        "2026-12-30": 0
+        "2026-12-30": 4,
+        "2026-12-31": 0
       }
     },
     "docker.io/huginn/huginn": {
-      "count": 20482454,
+      "count": 20483008,
       "source": "https://hub.docker.com/v2/namespaces/huginn/repositories/huginn"
     },
     "docker.io/huginn/huginn-single-process": {
-      "count": 12863412,
+      "count": 12863690,
       "source": "https://hub.docker.com/v2/namespaces/huginn/repositories/huginn-single-process"
     }
   }
