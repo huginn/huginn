@@ -2,15 +2,16 @@ extends: .github
 
 queue_rules:
   - name: dependency-updates
+    merge_method: merge
     queue_conditions:
       - base = master
       - author ~= ^(dependabot|renovate|lockfile-maintenance)\[bot\]$
       - -draft
       - -conflict
-      - "#approved-reviews-by >= 1"
+      - approved-reviews-by = knu
       - check-success = CI gate
     merge_conditions:
-      - "#approved-reviews-by >= 1"
+      - approved-reviews-by = knu
       - check-success = CI gate
 
 merge_protections_settings:
@@ -19,5 +20,5 @@ merge_protections_settings:
     - author ~= ^(dependabot|renovate|lockfile-maintenance)\[bot\]$
     - -draft
     - -conflict
-    - "#approved-reviews-by >= 1"
+    - approved-reviews-by = knu
     - check-success = CI gate
