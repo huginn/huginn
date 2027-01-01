@@ -365,6 +365,31 @@ describe Agents::WebsiteAgent do
         event = Event.last
         expect(event.payload['content']).to eq('hello')
       end
+
+      it 'should decode a Brotli response when br is requested' do
+        # {"response":{"version":2}} compressed with Brotli
+        body = 'iwyAeyJyZXNwb25zZSI6eyJ2ZXJzaW9uIjoyfX0D'.unpack1('m')
+        stub_request(:any, /brotli/).with(headers: { 'Accept-Encoding' => 'br' })
+          .to_return(body: body, headers: { 'Content-Encoding' => 'br' }, status: 200)
+        site = {
+          'name' => "Some JSON Response",
+          'expected_update_period_in_days' => "2",
+          'type' => "json",
+          'url' => "http://brotli.com",
+          'mode' => 'on_change',
+          'headers' => { 'Accept-Encoding' => 'br' },
+          'extract' => {
+            'version' => { 'path' => '$.response.version' },
+          },
+        }
+        checker = Agents::WebsiteAgent.new(name: "Brotli Site", options: site)
+        checker.user = users(:bob)
+        checker.save!
+
+        checker.check
+        event = Event.last
+        expect(event.payload['version']).to eq(2)
+      end
     end
 
     describe 'encoding' do

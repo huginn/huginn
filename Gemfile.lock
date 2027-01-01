@@ -121,6 +121,7 @@ GEM
     bootstrap-kaminari-views (0.0.5)
       kaminari (>= 0.13)
       rails (>= 3.1)
+    brotli (0.9.3)
     buftok (1.0.1)
     builder (3.3.0)
     capistrano (3.20.1)
@@ -797,6 +798,7 @@ DEPENDENCIES
   aws-sdk-s3 (~> 1, >= 1.247.0)
   bootsnap (>= 1.27.1)
   bootstrap-kaminari-views
+  brotli
   capistrano
   capistrano-bundler
   capistrano-rails
