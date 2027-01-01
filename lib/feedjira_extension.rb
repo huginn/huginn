@@ -12,7 +12,7 @@ module FeedjiraExtension
       all?(&:nil?)
     end
 
-    def to_json(options = nil)
+    def as_json(_options = nil)
       each_pair.flat_map { |key, value|
         if value.presence
           case key
@@ -26,7 +26,11 @@ module FeedjiraExtension
         else
           []
         end
-      }.join(' ').to_json(options)
+      }.join(' ')
+    end
+
+    def to_json(options = nil)
+      as_json.to_json(options)
     end
   end
 
