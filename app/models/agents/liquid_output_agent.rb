@@ -149,17 +149,13 @@ module Agents
     end
 
     def receive(incoming_events)
-      return unless ['merge events', 'last event in'].include?(mode)
-
-      memory['last_event'] ||= {}
       incoming_events.each do |event|
-        memory['last_event'] =
-          case mode
-          when 'merge events'
-            memory['last_event'].merge(event.payload)
-          else
-            event.payload
-          end
+        case mode
+        when 'merge events'
+          memory['last_event'] = (memory['last_event'] || {}).merge(event.payload)
+        when 'last event in'
+          memory['last_event'] = event.payload
+        end
       end
       update_last_modified_at
     end

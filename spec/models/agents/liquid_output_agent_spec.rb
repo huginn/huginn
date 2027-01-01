@@ -464,6 +464,28 @@ EOF
 EOF
       end
 
+      it "should return the latest events instead of a 304 response after receiving an event" do
+        agent.options['content'] = '{{ events.first.name }}'
+        agent.save!
+
+        result = agent.receive_web_request request
+        expect(result).to match(["Howard Roark", 200, mime_type, a_hash_including('ETag' => agent.etag)])
+
+        request.headers['If-None-Match'] = agent.etag
+        expect(agent.receive_web_request(request)).to eq([nil, 304, {}])
+
+        travel_to 1.second.from_now
+        event = agents(:bob_website_agent).events.create!(payload: { 'name' => 'Hank Rearden' })
+        AgentReceiveJob.perform_now agent.id, [event.id]
+        agent.reload
+
+        result = agent.receive_web_request request
+        expect(result).to match(["Hank Rearden", 200, mime_type, a_hash_including('ETag' => agent.etag)])
+
+        request.headers['If-None-Match'] = agent.etag
+        expect(agent.receive_web_request(request)).to eq([nil, 304, {}])
+      end
+
       it "should allow the limiting by time, as well" do
         one_event = agent.received_events.select { |x| x.payload['name'] == 'John Galt' }.first
         one_event.created_at = 2.days.ago
