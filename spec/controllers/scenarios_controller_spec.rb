@@ -14,6 +14,13 @@ describe ScenariosController do
       get :index
       expect(assigns(:scenarios).all? {|i| expect(i.user).to eq(users(:bob)) }).to be_truthy
     end
+
+    it "links a failed Scenario to the logs of the failed Agent" do
+      agent = agents(:bob_weather_agent)
+      agent.error("Something went wrong")
+      get :index
+      expect(response.body).to have_link('Failed', href: agent_path(agent, tab: 'logs'))
+    end
   end
 
   describe "GET show" do

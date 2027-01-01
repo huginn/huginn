@@ -107,4 +107,62 @@ describe Scenario do
       expect { scenarios(:jane_weather).destroy_with_mode('all_agents') }.to change(Agent, :count).by(-2)
     end
   end
+
+  describe "#last_run" do
+    let(:scenario) { scenarios(:bob_weather) }
+    let(:weather_agent) { agents(:bob_weather_agent) }
+    let(:notifier_agent) { agents(:bob_rain_notifier_agent) }
+    let(:now) { Time.zone.local(2026, 12, 1, 12) }
+
+    before do
+      scenario.agents.update_all(last_check_at: nil, last_receive_at: nil, last_event_at: nil,
+                                 last_web_request_at: nil, last_error_log_at: nil, disabled: false)
+    end
+
+    it "is empty when no Agent has run" do
+      expect(scenario.last_run.to_a).to eq([nil, nil, nil])
+      expect(new_instance.last_run.to_a).to eq([nil, nil, nil])
+    end
+
+    %i[last_check_at last_receive_at last_event_at last_web_request_at].each do |column|
+      it "takes #{column} into account" do
+        weather_agent.update_columns(last_check_at: now - 1.day)
+        notifier_agent.update_columns(column => now)
+        expect(scenario.last_run.to_a).to eq([now, :succeeded, nil])
+      end
+    end
+
+    it "fails when an Agent raised an error before its first run finished" do
+      weather_agent.update_columns(last_error_log_at: now)
+      notifier_agent.update_columns(last_receive_at: now - 1.hour)
+      expect(scenario.last_run.to_a).to eq([now, :failed, weather_agent.id])
+    end
+
+    it "fails when an Agent logged an error during a run that finished" do
+      weather_agent.update_columns(last_error_log_at: now - 5.seconds, last_check_at: now)
+      expect(scenario.last_run.to_a).to eq([now, :failed, weather_agent.id])
+    end
+
+    it "points to the Agent that failed last" do
+      weather_agent.update_columns(last_error_log_at: now - 1.hour)
+      notifier_agent.update_columns(last_error_log_at: now)
+      expect(scenario.last_run.failed_agent_id).to eq(notifier_agent.id)
+    end
+
+    it "succeeds again once the Agent has run without an error" do
+      weather_agent.update_columns(last_error_log_at: now - 1.hour, last_check_at: now)
+      expect(scenario.last_run.to_a).to eq([now, :succeeded, nil])
+    end
+
+    it "ignores errors of disabled Agents" do
+      weather_agent.update_columns(last_error_log_at: now, disabled: true)
+      notifier_agent.update_columns(last_receive_at: now - 1.hour)
+      expect(scenario.last_run.to_a).to eq([now, :succeeded, nil])
+    end
+
+    it "is disabled when all Agents are disabled" do
+      scenario.agents.update_all(disabled: true, last_check_at: now)
+      expect(scenario.last_run.to_a).to eq([now, :disabled, nil])
+    end
+  end
 end
