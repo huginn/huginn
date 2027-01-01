@@ -72,8 +72,11 @@ module Utils
               attr.value = block.call(attr.value.strip)
             when MULTIPLE
               attr.value = attr.value.gsub(/(\S+)/) { block.call($1) }
-            when COMMA_SEPARATED, SRCSET
-              attr.value = attr.value.gsub(/((?:\A|,)\s*)(\S+)/) { $1 + block.call($2) }
+            when COMMA_SEPARATED
+              attr.value = attr.value.gsub(/([^\s,]+)/) { block.call($1) }
+            when SRCSET
+              # A URL may contain commas, but one at the end separates candidates
+              attr.value = attr.value.gsub(/((?:\A|,)[\s,]*)(\S*[^\s,])/) { $1 + block.call($2) }
             end
           }
         }
