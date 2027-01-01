@@ -16,17 +16,22 @@
         <tr>
           <th><%= sortable_column 'name', 'asc' %></th>
           <th>Agents</th>
+          <th>Last Run</th>
+          <th>Status</th>
           <th><%= sortable_column 'public' %></th>
           <th></th>
         </tr>
 
         <% @scenarios.each do |scenario| %>
+          <% last_run = scenario.last_run %>
           <tr>
             <td>
               <%= scenario_label(scenario, icon_tag("fa-#{scenario.icon.presence || 'gear'}"))%>
               <%= link_to(scenario.name, scenario) %>
             </td>
             <td><%= link_to pluralize(scenario.agents.count, "agent"), scenario %></td>
+            <td title='<%= last_run.time %>'><%= last_run.time ? time_ago_in_words(last_run.time) + " ago" : "never" %></td>
+            <td><%= scenario_status(last_run) %></td>
             <td><%= scenario.public? ? "yes" : "no" %></td>
             <td>
               <div class="btn-group btn-group-xs" style="float: right">

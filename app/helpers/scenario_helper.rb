@@ -11,6 +11,19 @@ module ScenarioHelper
     content_tag :span, text, class: 'label scenario', style: style_colors(scenario)
   end
 
+  def scenario_status(last_run)
+    case last_run.status
+    when :failed
+      link_to 'Failed', agent_path(last_run.failed_agent_id, tab: 'logs'), class: 'label label-danger'
+    when :disabled
+      content_tag :span, 'Disabled', class: 'label label-warning'
+    when :succeeded
+      content_tag :span, 'Succeeded', class: 'label label-success'
+    else
+      content_tag :span, nil, class: 'not-applicable'
+    end
+  end
+
   def default_scenario_bg_color
     '#5BC0DE'
   end

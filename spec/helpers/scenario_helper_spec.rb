@@ -29,4 +29,21 @@ describe ScenarioHelper do
     end
   end
 
+
+  describe '#scenario_status' do
+    it 'labels each status' do
+      { succeeded: 'Succeeded', disabled: 'Disabled' }.each do |status, text|
+        expect(scenario_status(Scenario::LastRun.new(Time.now, status))).to have_css('span.label', text:)
+      end
+    end
+
+    it 'links a failure to the logs of the Agent' do
+      last_run = Scenario::LastRun.new(Time.now, :failed, 42)
+      expect(scenario_status(last_run)).to have_link('Failed', href: agent_path(42, tab: 'logs'))
+    end
+
+    it 'has no label before the first run' do
+      expect(scenario_status(Scenario::LastRun.new)).to have_css('span.not-applicable')
+    end
+  end
 end
