@@ -79,14 +79,8 @@ module Agents
         incoming_events.each do |event|
           event_ids = memory['event_ids'] || []
           event_ids << event.id
-          if event_ids.length > interpolated['max_events'].to_i
-            if options['keep'] == 'newest'
-              event_ids.shift
-            else
-              event_ids.pop
-            end
-          end
-          memory['event_ids'] = event_ids
+          max_events = interpolated['max_events'].to_i
+          memory['event_ids'] = options['keep'] == 'newest' ? event_ids.last(max_events) : event_ids.first(max_events)
         end
       end
     end

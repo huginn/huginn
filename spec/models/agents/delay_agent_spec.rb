@@ -105,6 +105,21 @@ describe Agents::DelayAgent do
       agent.receive([first_event, second_event, third_event])
       expect(agent.memory['event_ids']).to eq [first_event.id, second_event.id]
     end
+
+    it "drops all events over the limit after 'max_events' was lowered" do
+      agent.receive([first_event, second_event])
+      agent.options['max_events'] = 1
+      agent.receive([third_event])
+      expect(agent.memory['event_ids']).to eq [third_event.id]
+    end
+
+    it "drops all events over the limit after 'max_events' was lowered when 'keep' is set to 'oldest'" do
+      agent.options['keep'] = 'oldest'
+      agent.receive([first_event, second_event])
+      agent.options['max_events'] = 1
+      agent.receive([third_event])
+      expect(agent.memory['event_ids']).to eq [first_event.id]
+    end
   end
 
   describe "#check" do
