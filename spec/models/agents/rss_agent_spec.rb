@@ -220,6 +220,40 @@ describe Agents::RssAgent do
       expect(agent.events.count).to eq(1)
     end
 
+    it "does not count previously seen items toward the limit" do
+      agent.check
+      newest_id = agent.memory['seen_ids'].shift
+      agent.options['max_events_per_run'] = 1
+
+      expect { agent.check }.to change { agent.events.count }.by(1)
+      expect(agent.events.first.payload['id']).to eq(newest_id)
+    end
+
+    it "counts duplicate items only once and remembers items beyond the limit" do
+      agent.options['url'] = [agent.options['url']] * 2
+      agent.options['max_events_per_run'] = 2
+
+      expect { agent.check }.to change { agent.events.count }.by(2)
+      expect(agent.events.map { |event| event.payload['id'] }.uniq.size).to eq(2)
+      expect { agent.check }.not_to change { agent.events.count }
+    end
+
+    it "keeps the limit for new IDs even when the feed exceeds the history size" do
+      agent.options['events_order'] = ['{{title}}']
+      agent.options['max_events_per_run'] = 3
+      agent.options['remembered_id_count'] = 1
+      agent.memory['seen_ids'] = ['c']
+
+      items = %w[a a b c a d].each_with_index.map do |id, index|
+        "<item><guid>#{id}</guid><title>#{index}</title></item>"
+      end
+      stub_request(:get, agent.options['url']).to_return(body: %(<rss version="2.0"><channel>#{items.join}</channel></rss>))
+
+      agent.check
+      expect(agent.events.map { |e| e.payload['id'] }).to match_array(%w[a b d])
+      expect(agent.memory['seen_ids']).to eq(['d'])
+    end
+
     it "should fetch all events per run" do
       agent.options['url'] = ["https://github.com/cantino/huginn/commits/master.atom"]
 

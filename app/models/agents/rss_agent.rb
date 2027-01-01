@@ -30,7 +30,7 @@ module Agents
           * `disable_url_encoding` - Set to `true` to disable url encoding.
           * `force_encoding` - Set `force_encoding` to an encoding name if the website is known to respond with a missing, invalid or wrong charset in the Content-Type header.  Note that a text content without a charset is taken as encoded in UTF-8 (not ISO-8859-1).
           * `user_agent` - A custom User-Agent name (default: "Faraday v#{Faraday::VERSION}").
-          * `max_events_per_run` - Limit number of events created (items parsed) per run for feed.
+          * `max_events_per_run` - Limit the number of new items emitted per run after sorting and removing duplicates. Items beyond the limit still update the remembered IDs.
           * `remembered_id_count` - Number of IDs to keep track of and avoid re-emitting (default: 500).
 
         # Ordering Events
@@ -174,10 +174,15 @@ module Agents
         error "Failed to fetch #{url} with message '#{e.message}': #{e.backtrace}"
       end
 
-      events = sort_events(new_events).select.with_index { |event, index|
-        check_and_track(event.payload[:id]) &&
-          !(max_events && max_events > 0 && index >= max_events)
-      }
+      # A long feed can evict an ID from the rolling history before we reach it.
+      seen = Set.new(memory['seen_ids']) if max_events.positive?
+      events = sort_events(new_events).each_with_object([]) do |event, selected|
+        id = event.payload[:id]
+        next unless check_and_track(id)
+        next if seen && (selected.size >= max_events || !seen.add?(id))
+
+        selected << event
+      end
       create_events(events)
       log "Fetched #{urls.to_sentence} and created #{events.size} event(s)."
     end
