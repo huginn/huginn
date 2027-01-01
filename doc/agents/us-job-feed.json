@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "name": "Watch US job postings",
+  "description": "Enable the Website Agent to check the free daily US feed from The [Jobs API](https://thejobsapi.com/). Change the title parameter in the URL to choose another role. The first page contains up to 100 matches. Each Event includes the original posting link. No account or API key is required.",
+  "source_url": false,
+  "guid": "d11e3d1d209b40c5889d54f145241de6",
+  "tag_fg_color": "#ffffff",
+  "tag_bg_color": "#337ab7",
+  "exported_at": "2026-12-30T20:04:39Z",
+  "agents": [
+    {
+      "type": "Agents::WebsiteAgent",
+      "name": "US engineering jobs",
+      "schedule": "every_1d",
+      "disabled": true,
+      "guid": "026306027ce547d0b2370b0705c719db",
+      "options": {
+        "expected_update_period_in_days": "7",
+        "url": "https://api.thejobsapi.com/v1/demo/jobs?title=engineer&limit=100",
+        "type": "json",
+        "mode": "on_change",
+        "extract": {
+          "title": {
+            "path": "$.jobs[*].title"
+          },
+          "organization": {
+            "path": "$.jobs[*].organization"
+          },
+          "url": {
+            "path": "$.jobs[*].url"
+          }
+        }
+      },
+      "keep_events_for": 2592000,
+      "propagate_immediately": false
+    }
+  ],
+  "links": [],
+  "control_links": []
+}
