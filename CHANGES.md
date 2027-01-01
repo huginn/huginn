@@ -2,6 +2,12 @@
 
 | Date       | Changes                                                                                                      |
 |------------|--------------------------------------------------------------------------------------------------------------|
+| 2027-01-01 | Update Ruby and npm dependencies.  Rubyzip 3.10.1 fixes four security advisories, and PDF Reader 2.18.0 adds stricter input checks. [#3910](https://github.com/huginn/huginn/pull/3910) |
+| 2027-01-01 | Keep processing the rest of a TumblrPublishAgent batch when a post fails. [#3906](https://github.com/huginn/huginn/pull/3906) |
+| 2027-01-01 | Trim DeDuplicationAgent memory before checking for duplicates when its lookback is lowered. [#3903](https://github.com/huginn/huginn/pull/3903) |
+| 2027-01-01 | Return `0.0` for a change from zero to zero and `null` for a change from zero to a nonzero value in AttributeDifferenceAgent's `percentage_change` mode. [#3898](https://github.com/huginn/huginn/pull/3898) |
+| 2027-01-01 | Correct the CommanderAgent disable example and show how to set actions per target. [#3904](https://github.com/huginn/huginn/pull/3904) |
+| 2027-01-01 | Clarify that `AGENT_LOG_LENGTH` is applied when a new Agent log entry is saved. [#3905](https://github.com/huginn/huginn/pull/3905) |
 | 2026-12-31 | Default to GPT Image 2.6 Sunburst for OpenAI image generation and GPT-Transcribe for file transcription.  GPT Image emits `image_base64`.  See the [upgrade notes](UPGRADING.md#openai-image-generation-and-transcription-models) for Agents using DALL-E or Whisper. [#3866](https://github.com/huginn/huginn/issues/3866) |
 | 2026-12-31 | Apply UserLocationAgent's accuracy and distance filters to webhook locations and calculate distance from the full coordinates.  Existing configured limits can now cause webhook locations to be dropped. [#3897](https://github.com/huginn/huginn/pull/3897) |
 | 2026-12-31 | Provide a complete JSON options example for finding new lowest prices with ChangeDetectorAgent. [#3896](https://github.com/huginn/huginn/pull/3896) |
