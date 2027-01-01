@@ -371,6 +371,61 @@ describe Agents::ImapFolderAgent do
     end
   end
 
+  describe '#each_unread_mail' do
+    let(:uids) { [] }
+
+    let(:imap) do
+      instance_double(described_class::Client, login: nil, select: nil, uidvalidity: 100).tap do |imap|
+        allow(imap).to receive(:responses) { { 'EXISTS' => [uids.size] } }
+        allow(imap).to receive(:fetch) { |seq, _| [fetch_data('UID' => uids[seq - 1])] }
+        allow(imap).to receive(:uid_fetch) { uids.map { |uid| fetch_data('UID' => uid, 'FLAGS' => []) } }
+        allow(imap).to receive(:uid_fetch_mails) { |fetched_uids| fetched_uids }
+      end
+    end
+
+    let(:checker) do
+      described_class.new(name: 'Example', options: {
+        'host' => 'mail.example.net',
+        'username' => 'foo',
+        'password' => 'bar',
+        'folders' => ['INBOX'],
+        'conditions' => {}
+      }).tap do |checker|
+        checker.user = users(:bob)
+        checker.save!
+      end
+    end
+
+    before do
+      allow(described_class::Client).to receive(:open).and_yield(imap)
+    end
+
+    def fetch_data(attr)
+      instance_double(Net::IMAP::FetchData, attr:)
+    end
+
+    def new_uids
+      [].tap { |new_uids| checker.each_unread_mail { |uid, _| new_uids << uid } }
+    end
+
+    it 'should only record the initial status in the first visit to a folder' do
+      uids.push(3, 5)
+      expect(new_uids).to eq([])
+
+      uids.push(8)
+      expect(new_uids).to eq([8])
+      expect(new_uids).to eq([])
+    end
+
+    it 'should find the first mail that arrives in a folder that was empty in the first visit' do
+      expect(new_uids).to eq([])
+
+      uids.push(1)
+      expect(new_uids).to eq([1])
+      expect(new_uids).to eq([])
+    end
+  end
+
   describe 'Agents::ImapFolderAgent::Message::Scrubbed' do
     before do
       @class = Class.new do
