@@ -26,6 +26,7 @@ class Event < ActiveRecord::Base
   # Immediate propagation can run inside an Agent scope limited to receivers.
   scope :from_agents_owned_by, ->(user_id) { where(agent_id: Agent.unscoped.where(user_id:).select(:id)) }
 
+  before_create :lock_agent
   after_create :update_agent_last_event_at
   after_create_commit :possibly_propagate
 
@@ -87,12 +88,22 @@ class Event < ActiveRecord::Base
   def self.cleanup_expired!
     transaction do
       affected_agents = Event.expired.group("agent_id").pluck(:agent_id)
-      Event.to_expire.delete_all
-      Agent.where(id: affected_agents).update_all "events_count = (select count(*) from events where agent_id = agents.id)"
+      # Lock the Agents before touching their Events, like Event creation does, to avoid deadlocks.
+      Agent.where(id: affected_agents).order(:id).lock.pluck(:id)
+      Event.to_expire.where(agent_id: affected_agents).delete_all
+      # One by one, as MySQL may lock unrelated Agents while scanning for a list of ids.
+      affected_agents.each do |agent_id|
+        Agent.where(id: agent_id).update_all "events_count = (select count(*) from events where agent_id = agents.id)"
+      end
     end
   end
 
   protected
+
+  # Take the lock `Agent.receive!` waits for before this Event gets its id.
+  def lock_agent
+    Agent.unscoped.where(id: agent_id).lock.pick(:id)
+  end
 
   def update_agent_last_event_at
     agent.touch :last_event_at

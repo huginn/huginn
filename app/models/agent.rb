@@ -458,7 +458,15 @@ class Agent < ActiveRecord::Base
     # This is called by bin/schedule.rb periodically.
     def receive!
       with_advisory_lock!(PROPAGATION_LOCK_NAME, disable_query_cache: true) do
+        linked_ids = joins(:links_as_receiver).where(disabled: false, deactivated: false)
+          .pluck("agents.id", "links.source_id").flatten.uniq
+
         Agent.transaction do
+          # Wait for Events that already have an id but are not committed yet.  Moving `last_checked_event_id` past them
+          # would skip them forever.  This must come first, as MySQL reads from a snapshot taken at the first plain read.
+          # Receivers are updated below, so lock them here as well to keep a single lock order.
+          Agent.unscoped.where(id: linked_ids).order(:id).lock.pluck(:id)
+
           agents_to_events = Hash.new { |hash, receiver_id| hash[receiver_id] = [] }
 
           all

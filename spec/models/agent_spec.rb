@@ -87,6 +87,54 @@ describe Agent do
     end
   end
 
+  describe ".receive! while another process is creating an Event" do
+    self.use_transactional_tests = false
+
+    let(:receiver) { agents(:bob_rain_notifier_agent) }
+    let(:slow_source) { agents(:bob_weather_agent) }
+    let(:fast_source) { agents(:bob_website_agent) }
+
+    before do
+      Event.delete_all
+      receiver.update!(sources: [slow_source, fast_source])
+    end
+
+    it "does not skip an Event that is committed after a newer one" do
+      received_ids = []
+      allow(Agent).to receive(:async_receive) { |_agent_id, event_ids| received_ids.concat(event_ids) }
+      inserted = Queue.new
+      resume = Queue.new
+
+      creator = Thread.new do
+        # Pause between the INSERT, which assigns the id, and the COMMIT.
+        pause = lambda do |*, payload|
+          next unless Thread.current == creator && payload[:sql].match?(/\AINSERT INTO .events./)
+
+          inserted << true
+          resume.pop
+        end
+        ActiveSupport::Notifications.subscribed(pause, "sql.active_record") do
+          slow_source.create_event(payload: { "from" => "slow" })
+        end
+      end
+      expect(inserted.pop(timeout: 5)).to be(true)
+      fast_event = fast_source.create_event(payload: { "from" => "fast" })
+
+      propagation = Thread.new { Agent.receive! }
+      propagation.join(0.5)
+      resume << true
+      propagation.value
+      slow_event = creator.value
+      Agent.receive!
+
+      expect(slow_event.id).to be < fast_event.id
+      expect(received_ids).to contain_exactly(slow_event.id, fast_event.id)
+    ensure
+      resume&.push(true)
+      [creator, propagation].compact.each { |thread| thread.join(5) }
+    end
+  end
+
   describe '.active/inactive' do
     let(:agent) { agents(:jane_website_agent) }
 
