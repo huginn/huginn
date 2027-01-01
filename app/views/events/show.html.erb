@@ -1,22 +1,22 @@
-<% content_for :title, "Event " + @event.id.to_s -%>
+<% content_for :title, t('.title', id: @event.id) -%>
 
 <div class='container'>
   <div class='row'>
     <div class='col-md-12'>
       <div class="page-header">
         <span class='h2'>
-          Event from <%= @event.agent.name %>
+          <%= t('.heading', agent: @event.agent.name) %>
         </span>
         <%= render 'agents/mini_action_menu', agent: @event.agent, return_to: event_path(@event) %>
       </div>
 
       <p>
-        <b>Expires in:</b>
-        <%= @event.expires_at ? time_ago_in_words(@event.expires_at) : 'never' %>
+        <b><%= t('.expires_in') %></b>
+        <%= @event.expires_at ? time_ago_in_words(@event.expires_at) : t('.never') %>
       </p>
 
       <p>
-        <b>Payload:</b>
+        <b><%= t('.payload') %></b>
         <pre><%= Utils.pretty_jsonify @event.payload || {} %></pre>
       </p>
 
@@ -26,10 +26,10 @@
         <% end -%>
 
         <p>
-          <b>Lat:</b>
+          <b><%= t('.latitude') %></b>
           <%= @event.lat %>
           <br/>
-          <b>Lng:</b>
+          <b><%= t('.longitude') %></b>
           <%= @event.lng %>
         </p>
 
@@ -44,9 +44,9 @@
 
       <br />
       <div class="btn-group">
-        <%= link_to icon_tag('glyphicon-chevron-left') + ' Back'.html_safe, filtered_agent_return_link || events_path, class: "btn btn-default" %>
-        <%= link_to icon_tag('glyphicon-refresh') + ' Re-emit', reemit_event_path(@event), method: :post, data: { confirm: 'Are you sure you want to duplicate this event and emit the new one now?' }, class: "btn btn-default" %>
-        <%= link_to icon_tag('glyphicon-remove', class: 'color-danger') + ' Delete', event_path(@event), method: :delete, data: { confirm: 'Are you sure?' }, class: "btn btn-default" %>
+        <%= link_to safe_join([icon_tag('glyphicon-chevron-left'), t('.back')], ' '), filtered_agent_return_link || events_path, class: "btn btn-default" %>
+        <%= link_to safe_join([icon_tag('glyphicon-refresh'), t('.reemit')], ' '), reemit_event_path(@event), method: :post, data: { confirm: t('.confirm_reemit') }, class: "btn btn-default" %>
+        <%= link_to safe_join([icon_tag('glyphicon-remove', class: 'color-danger'), t('.delete')], ' '), event_path(@event), method: :delete, data: { confirm: t('.confirm_delete') }, class: "btn btn-default" %>
       </div>
     </div>
   </div>

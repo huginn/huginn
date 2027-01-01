@@ -54,6 +54,50 @@ describe EventsController do
   end
 
   describe "GET show" do
+    it "keeps the English event details and action links" do
+      event = events(:bob_website_agent_event)
+      sign_in users(:bob), scope: :user
+      get :show, params: { id: event }
+
+      page = Nokogiri::HTML(response.body)
+      expect(page.title).to eq("Event #{event.id} - Huginn")
+      expect(page.at_css('.page-header .h2').text.strip).to eq("Event from #{event.agent.name}")
+      expect(page.at_css('.page-header + p').text.squish).to eq('Expires in: never')
+      actions = page.at_css('.page-header ~ .btn-group')
+      expect(actions.css('a').map { |link| link.text.strip }).to eq(['Back', 'Re-emit', 'Delete'])
+      expect(actions.at_css('a .glyphicon-chevron-left').parent['href']).to eq(events_path)
+      expect(actions.at_css('a[data-method="post"] .glyphicon-refresh').parent['href']).to eq(reemit_event_path(event))
+      expect(actions.at_css('a[data-method="delete"] .glyphicon-remove.color-danger').parent['href']).to eq(event_path(event))
+    end
+
+    it "lets a locale reorder the event ID and agent name and translate both prompts" do
+      I18n.reload!
+      I18n.backend.store_translations(:xx, events: { show: {
+        title: '%{id} 号事件', heading: '%{agent} 的事件',
+        expires_in: '到期时间：', never: '永不', payload: '内容：', latitude: '纬度：', longitude: '经度：',
+        back: '返回', reemit: '重新发送', delete: '删除',
+        confirm_reemit: '重新发送这条事件吗？', confirm_delete: '确定删除这条事件吗？'
+      } })
+      event = events(:bob_website_agent_event)
+      event.agent.update_column(:name, '<em>R&D</em>')
+      event.update_columns(lat: 42.5, lng: -71.2)
+      sign_in users(:bob), scope: :user
+      I18n.with_locale(:xx) { get :show, params: { id: event, return: '/events?page=2' } }
+
+      page = Nokogiri::HTML(response.body)
+      expect(page.title).to eq("#{event.id} 号事件 - Huginn")
+      expect(page.at_css('.page-header .h2').text.strip).to eq('<em>R&D</em> 的事件')
+      expect(page.at_css('.page-header + p').text.squish).to eq('到期时间： 永不')
+      expect(page.css('.page-header ~ p b').map(&:text)).to include('内容：', '纬度：', '经度：')
+      actions = page.at_css('.page-header ~ .btn-group')
+      expect(actions.css('a').map { |link| link.text.strip }).to eq(['返回', '重新发送', '删除'])
+      expect(actions.at_css('a .glyphicon-chevron-left').parent['href']).to eq('/events?page=2')
+      expect(actions.at_css('a[data-method="post"]')['data-confirm']).to eq('重新发送这条事件吗？')
+      expect(actions.at_css('a[data-method="delete"]')['data-confirm']).to eq('确定删除这条事件吗？')
+    ensure
+      I18n.reload!
+    end
+
     it "only shows Events for the current user" do
       sign_in users(:bob), scope: :user
       get :show, params: {:id => events(:bob_website_agent_event).to_param}
