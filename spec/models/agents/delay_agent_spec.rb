@@ -105,6 +105,28 @@ describe Agents::DelayAgent do
       agent.receive([first_event, second_event, third_event])
       expect(agent.memory['event_ids']).to eq [first_event.id, second_event.id]
     end
+
+    it "makes room for new Events when buffered Events have expired" do
+      agent.options['keep'] = 'oldest'
+      agent.receive([first_event, second_event])
+      expect(agent.memory['event_ids']).to eq [first_event.id, second_event.id]
+
+      Event.where(id: [first_event, second_event]).update_all(expires_at: 1.hour.ago)
+      Event.cleanup_expired!
+
+      agent.receive([third_event])
+      expect(agent.memory['event_ids']).to eq [third_event.id]
+      expect { agent.check }.to change { agent.events.count }.by(1)
+      expect(agent.events.take.payload).to eq third_event.payload
+    end
+
+    it "does not displace a buffered Event when another one has been deleted" do
+      agent.receive([first_event, second_event])
+      second_event.destroy!
+
+      agent.receive([third_event])
+      expect(agent.memory['event_ids']).to eq [first_event.id, third_event.id]
+    end
   end
 
   describe "#check" do

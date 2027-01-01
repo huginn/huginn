@@ -76,6 +76,8 @@ module Agents
       save!
 
       with_lock do
+        discard_deleted_events!
+
         incoming_events.each do |event|
           event_ids = memory['event_ids'] || []
           event_ids << event.id
@@ -89,6 +91,14 @@ module Agents
           memory['event_ids'] = event_ids
         end
       end
+    end
+
+    # Events can be deleted, typically by expiring, before they are emitted.
+    # They must not take up space in the buffer.
+    private def discard_deleted_events!
+      return if memory['event_ids'].blank?
+
+      memory['event_ids'] &= received_events.where(id: memory['event_ids']).pluck(:id)
     end
 
     private def extract_emitted_events!
