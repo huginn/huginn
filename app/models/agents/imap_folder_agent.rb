@@ -383,9 +383,8 @@ module Agents
 
             log "Recording the initial status: %s" % pluralize(maxseq, 'existing mail')
 
-            if maxseq > 0
-              seen[uidvalidity] = imap.fetch(maxseq, 'UID').last.attr['UID']
-            end
+            # Record 0 for an empty folder so that the first mail to arrive there is taken as new.
+            seen[uidvalidity] = maxseq > 0 ? imap.fetch(maxseq, 'UID').last.attr['UID'] : 0
 
             next
           end
