@@ -26,6 +26,7 @@ describe JobsController do
       sign_in users(:jane), scope: :user
       get :index
       expect(assigns(:jobs).length).to eq(4)
+      assert_select 'a[href=?][data-method="post"][data-confirm]', retry_failed_jobs_path, /Retry failed jobs/
     end
 
     it "returns the last page of jobs when page is last" do
@@ -120,6 +121,45 @@ describe JobsController do
     it "destroys all jobs" do
       expect { delete :destroy_all }.to change(Delayed::Job, :count).by(-2)
       expect(Delayed::Job.find(@running.id)).to be
+    end
+  end
+
+  describe "POST retry_failed" do
+    let!(:failed) do
+      Delayed::Job.create!(attempts: 5, last_error: 'timeout', failed_at: 1.hour.ago,
+                           locked_at: 1.hour.ago, locked_by: 'dead worker', run_at: 1.hour.ago)
+    end
+
+    it "requeues all failed jobs without touching queued or running jobs" do
+      sign_in users(:jane), scope: :user
+      another = Delayed::Job.create!(failed_at: 1.hour.ago)
+      queued = Delayed::Job.create!(attempts: 1, run_at: 1.hour.from_now)
+      running = Delayed::Job.create!(locked_at: Time.current, locked_by: 'worker')
+      untouched = [queued.attributes, running.attributes]
+
+      post :retry_failed
+
+      expect(response).to redirect_to(jobs_path)
+      [failed, another].each do |job|
+        expect(job.reload).to have_attributes(
+          attempts: 0, failed_at: nil, last_error: nil, locked_at: nil, locked_by: nil,
+          run_at: be_within(2.seconds).of(Time.current)
+        )
+      end
+      expect([queued.reload.attributes, running.reload.attributes]).to eq(untouched)
+    end
+
+    it "returns no content for JSON and leaves retried jobs alone on a second request" do
+      sign_in users(:jane), scope: :user
+      post :retry_failed, format: :json
+      expect(response).to have_http_status(:no_content)
+      expect { post :retry_failed, format: :json }.not_to change { failed.reload.attributes }
+    end
+
+    it "does not allow normal users" do
+      sign_in users(:bob), scope: :user
+      expect { post :retry_failed }.not_to change { failed.reload.attributes }
+      expect(response).to redirect_to(root_path)
     end
   end
 

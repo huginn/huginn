@@ -80,6 +80,10 @@
 
       <br />
       <div class="btn-group">
+        <%= link_to retry_failed_jobs_path, class: "btn btn-default", method: :post, data: { confirm: "Retry all failed jobs for all Huginn users? This may repeat actions that already ran." } do %>
+          <span class="glyphicon glyphicon-repeat"></span> Retry failed jobs
+        <% end %>
+
         <%= link_to destroy_failed_jobs_path, class: "btn btn-default", method: :delete do %>
           <span class="glyphicon glyphicon-trash"></span> Remove failed jobs
         <% end %>
