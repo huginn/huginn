@@ -18,6 +18,17 @@ describe LiquidInterpolatable::Filters do
     end
   end
 
+  describe 'hex_decode' do
+    it 'renders decoded UTF-8 text alongside other non-ASCII text' do
+      template = Liquid::Template.parse('名前: {{ value | hex_encode | hex_decode }}')
+      expect(template.render!('value' => 'café')).to eq('名前: café')
+    end
+
+    it 'keeps non-UTF-8 bytes as binary data' do
+      expect(@filter.hex_decode('00ff')).to eq("\x00\xff".b)
+    end
+  end
+
   describe 'liquid_escape' do
     it 'leaves ordinary braces unchanged' do
       text = '{"name":"雪"}'

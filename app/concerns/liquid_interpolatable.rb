@@ -278,7 +278,8 @@ module LiquidInterpolatable
     end
 
     def hex_decode(input)
-      [input.to_s].pack('H*')
+      decoded = [input.to_s].pack('H*').force_encoding(Encoding::UTF_8)
+      decoded.valid_encoding? ? decoded : decoded.b
     end
 
     def md5(input)
