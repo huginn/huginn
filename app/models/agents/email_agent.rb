@@ -4,6 +4,9 @@ module Agents
   class EmailAgent < Agent
     include EmailConcern
 
+    # The number of partially delivered events to keep in memory for retries
+    MAX_REMEMBERED_EVENTS = 100
+
     can_dry_run!
     default_schedule "never"
     cannot_create_events!
@@ -23,7 +26,8 @@ module Agents
       so you do not need to add these yourself.
 
       You can specify one or more `recipients` for the email, or skip the option in order to send the email to your
-      account's default email address.
+      account's default email address.  If sending to some of the recipients fails, it is retried for those recipients
+      only.
 
       You can provide a `from` address for the email, or leave it blank to default to the value of `EMAIL_FROM_ADDRESS` (`#{ENV['EMAIL_FROM_ADDRESS']}`).
 
@@ -47,7 +51,11 @@ module Agents
 
     def receive(incoming_events)
       incoming_events.each do |event|
-        recipients(event.payload).each do |recipient|
+        key = event.id.to_s
+        delivered = Array(memory.dig('delivered', key))
+        failure = nil
+
+        (recipients(event.payload) - delivered).each do |recipient|
           SystemMailer.send_message(
             to: recipient,
             from: interpolated(event)['from'],
@@ -58,11 +66,39 @@ module Agents
             groups: [present(event.payload)]
           ).deliver_now
           log "Sent mail to #{recipient} with event #{event.id}"
+          delivered << recipient
         rescue StandardError => e
           error("Error sending mail to #{recipient} with event #{event.id}: #{e.message}")
-          raise
+          failure ||= e
+          break if e.is_a?(Delayed::WorkerTimeout)
         end
+
+        if failure
+          remember_delivered(key, delivered)
+          raise failure
+        end
+
+        forget_delivered(key)
       end
+    end
+
+    private
+
+    # Keep the recipients who got the email, so that the retry of the job skips them.
+    def remember_delivered(key, recipients)
+      return if recipients.empty?
+
+      memory['delivered'] ||= {}
+      memory['delivered'][key] = recipients
+      memory['delivered'].shift while memory['delivered'].size > MAX_REMEMBERED_EVENTS
+      save!
+    end
+
+    def forget_delivered(key)
+      return unless memory['delivered']
+
+      memory['delivered'].delete(key)
+      memory.delete('delivered') if memory['delivered'].empty?
     end
   end
 end

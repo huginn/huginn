@@ -83,6 +83,71 @@ describe Agents::EmailDigestAgent do
       expect(@checker.logs.last.message).to match(/Error sending digest mail .* Wrong password/)
     end
 
+    context "when the delivery to one of the recipients fails" do
+      let(:rejected) { ["bad@example.com"] }
+
+      let(:sent) do
+        ActionMailer::Base.deliveries.map { |mail| [mail.to.first, get_message_part(mail, /plain/).split] }
+      end
+
+      before do
+        @checker.update!(options: @checker.options.merge(
+          'recipients' => ["first@example.com", "bad@example.com", "last@example.com"]
+        ))
+        @checker.sources << agents(:bob_weather_agent)
+        queue_event("one")
+
+        allow_any_instance_of(Mail::TestMailer).to receive(:deliver!).and_wrap_original do |original, mail|
+          raise Net::SMTPFatalError, "550 User unknown" if rejected.intersect?(mail.to)
+
+          original.call(mail)
+        end
+      end
+
+      def queue_event(message)
+        event = Event.create!(agent: agents(:bob_weather_agent), payload: { message: })
+        Agents::EmailDigestAgent.async_receive(@checker.id, [event.id])
+      end
+
+      def check
+        Agents::EmailDigestAgent.async_check(@checker.id)
+      end
+
+      it "sends to the other recipients and re-raises the error" do
+        expect { check }.to raise_error(/User unknown/)
+
+        expect(sent).to eq([["first@example.com", ["one"]], ["last@example.com", ["one"]]])
+      end
+
+      it "sends each recipient only what they have not been sent when retried" do
+        2.times { expect { check }.to raise_error(/User unknown/) }
+
+        queue_event("two")
+        rejected.clear
+        check
+
+        expect(sent).to eq([
+          ["first@example.com", ["one"]],
+          ["last@example.com", ["one"]],
+          ["first@example.com", ["two"]],
+          ["bad@example.com", ["one", "two"]],
+          ["last@example.com", ["two"]],
+        ])
+        expect(@checker.reload.memory).to eq('events' => [])
+      end
+
+      it "does not go on to the next recipient when the job has timed out" do
+        allow_any_instance_of(Mail::TestMailer).to receive(:deliver!).and_wrap_original do |original, mail|
+          raise Delayed::WorkerTimeout if rejected.intersect?(mail.to)
+
+          original.call(mail)
+        end
+
+        expect { check }.to raise_error(Delayed::WorkerTimeout)
+        expect(sent.map(&:first)).to eq(["first@example.com"])
+      end
+    end
+
     it "can receive complex events and send them on" do
       stub_request(:any, /pirateweather/).to_return(:body => File.read(Rails.root.join("spec/data_fixtures/weather.json")), :status => 200)
       @checker.sources << agents(:bob_weather_agent)

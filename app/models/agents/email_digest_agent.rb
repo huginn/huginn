@@ -18,7 +18,8 @@ module Agents
       their payloads will be shown.
 
       You can specify one or more `recipients` for the email, or skip the option in order to send the email to your
-      account's default email address.
+      account's default email address.  If sending to some of the recipients fails, it is retried for those recipients
+      only.
 
       You can provide a `from` address for the email, or leave it blank to default to the value of `EMAIL_FROM_ADDRESS` (`#{ENV['EMAIL_FROM_ADDRESS']}`).
 
@@ -49,24 +50,41 @@ module Agents
 
     def check
       if self.memory['events'] && self.memory['events'].length > 0
-        payloads = received_events.reorder("events.id ASC").where(id: self.memory['events']).pluck(:payload).to_a
-        groups = payloads.map { |payload| present(payload) }
+        event_ids = self.memory['events']
+        # The number of queued events each recipient has been sent, so that a retry does not send them again
+        self.memory['delivered'] ||= {}
+        delivered = self.memory['delivered']
+        failure = nil
+
         recipients.each do |recipient|
+          pending_ids = event_ids.drop(delivered[recipient].to_i)
+          next if pending_ids.empty?
+
+          payloads = received_events.reorder("events.id ASC").where(id: pending_ids).pluck(:payload).to_a
           SystemMailer.send_message(
             to: recipient,
             from: interpolated['from'],
             subject: interpolated['subject'],
             headline: interpolated['headline'],
             content_type: interpolated['content_type'],
-            groups:
+            groups: payloads.map { |payload| present(payload) }
           ).deliver_now
 
           log "Sent digest mail to #{recipient}"
+          delivered[recipient] = event_ids.length
         rescue StandardError => e
           error("Error sending digest mail to #{recipient}: #{e.message}")
-          raise
+          failure ||= e
+          break if e.is_a?(Delayed::WorkerTimeout)
         end
+
+        if failure
+          save!
+          raise failure
+        end
+
         self.memory['events'] = []
+        self.memory.delete('delivered')
       end
     end
   end
