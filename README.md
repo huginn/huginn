@@ -18,7 +18,7 @@ Huginn is a system for building agents that perform automated tasks for you onli
 * Watch for air travel or shopping deals
 * Detect peaks and gaps in a stream of events and send a message within moments when something unusual happens
 * Send digest emails with the things you care about at specific times of the day
-* Post to Slack, Telegram, Threads, Tumblr, Twitter, Weibo, Pushover, Pushbullet, and Jabber, or send SMS and phone calls with Twilio
+* Post to Slack, Telegram, Threads, Tumblr, Twitter, Weibo, Pushover, Pushbullet, and Jabber, send email through MailKite, or send SMS and phone calls with Twilio
 * Summarize, classify, and translate text, or generate images and speech, with OpenAI-compatible APIs
 * Fetch, transform, and store files on Dropbox, S3, FTP, and the local filesystem
 * Write custom logic in JavaScript, Liquid templates, or jq
