@@ -1,69 +1,69 @@
 {
   "schema_version": 1,
-  "collected_at": "2027-01-01T17:52:08.808598Z",
-  "total": 34857921,
+  "collected_at": "2027-01-02T17:52:20.354541Z",
+  "total": 34861712,
   "images": {
     "ghcr.io/huginn/huginn": {
-      "count": 1339703,
+      "count": 1342405,
       "periods": {
         "1": {
           "requested_days": 1,
-          "from": "2026-12-31T17:51:29.266315Z",
-          "to": "2027-01-01T17:52:08.808598Z",
-          "elapsed_seconds": 86439,
+          "from": "2027-01-01T17:52:08.808598Z",
+          "to": "2027-01-02T17:52:20.354541Z",
+          "elapsed_seconds": 86411,
           "missing_days": 0,
           "counter_decreased": false,
-          "downloads": 2920
+          "downloads": 2702
         },
         "7": {
           "requested_days": 7,
-          "from": "2026-12-25T17:51:35.880102Z",
-          "to": "2027-01-01T17:52:08.808598Z",
-          "elapsed_seconds": 604832,
+          "from": "2026-12-26T17:51:55.663438Z",
+          "to": "2027-01-02T17:52:20.354541Z",
+          "elapsed_seconds": 604824,
           "missing_days": 0,
           "counter_decreased": false,
-          "downloads": 21057
+          "downloads": 19784
         },
         "30": {
           "requested_days": 30,
-          "from": "2026-12-01T17:54:13.171100Z",
-          "to": "2027-01-01T17:52:08.808598Z",
-          "elapsed_seconds": 2678275,
+          "from": "2026-12-02T17:53:13.853451Z",
+          "to": "2027-01-02T17:52:20.354541Z",
+          "elapsed_seconds": 2678346,
           "missing_days": 0,
           "counter_decreased": false,
-          "downloads": 77949
+          "downloads": 79093
         }
       }
     },
     "ghcr.io/huginn/huginn-single-process": {
-      "count": 167139,
+      "count": 167683,
       "periods": {
         "1": {
           "requested_days": 1,
-          "from": "2026-12-31T17:51:29.266315Z",
-          "to": "2027-01-01T17:52:08.808598Z",
-          "elapsed_seconds": 86439,
+          "from": "2027-01-01T17:52:08.808598Z",
+          "to": "2027-01-02T17:52:20.354541Z",
+          "elapsed_seconds": 86411,
           "missing_days": 0,
           "counter_decreased": false,
-          "downloads": 641
+          "downloads": 544
         },
         "7": {
           "requested_days": 7,
-          "from": "2026-12-25T17:51:35.880102Z",
-          "to": "2027-01-01T17:52:08.808598Z",
-          "elapsed_seconds": 604832,
+          "from": "2026-12-26T17:51:55.663438Z",
+          "to": "2027-01-02T17:52:20.354541Z",
+          "elapsed_seconds": 604824,
           "missing_days": 0,
           "counter_decreased": false,
-          "downloads": 4680
+          "downloads": 4145
         },
         "30": {
           "requested_days": 30,
-          "from": "2026-12-01T17:54:13.171100Z",
-          "to": "2027-01-01T17:52:08.808598Z",
-          "elapsed_seconds": 2678275,
+          "from": "2026-12-02T17:53:13.853451Z",
+          "to": "2027-01-02T17:52:20.354541Z",
+          "elapsed_seconds": 2678346,
           "missing_days": 0,
           "counter_decreased": false,
-          "downloads": 16636
+          "downloads": 16847
         }
       }
     },
@@ -72,94 +72,94 @@
       "periods": {
         "1": {
           "requested_days": 1,
-          "from": "2026-12-31T17:51:29.266315Z",
-          "to": "2027-01-01T17:52:08.808598Z",
-          "elapsed_seconds": 86439,
+          "from": "2027-01-01T17:52:08.808598Z",
+          "to": "2027-01-02T17:52:20.354541Z",
+          "elapsed_seconds": 86411,
           "missing_days": 0,
           "counter_decreased": false,
           "downloads": 0
         },
         "7": {
           "requested_days": 7,
-          "from": "2026-12-25T17:51:35.880102Z",
-          "to": "2027-01-01T17:52:08.808598Z",
-          "elapsed_seconds": 604832,
+          "from": "2026-12-26T17:51:55.663438Z",
+          "to": "2027-01-02T17:52:20.354541Z",
+          "elapsed_seconds": 604824,
           "missing_days": 0,
           "counter_decreased": false,
-          "downloads": 10
+          "downloads": 8
         },
         "30": {
           "requested_days": 30,
-          "from": "2026-12-01T17:54:13.171100Z",
-          "to": "2027-01-01T17:52:08.808598Z",
-          "elapsed_seconds": 2678275,
+          "from": "2026-12-02T17:53:13.853451Z",
+          "to": "2027-01-02T17:52:20.354541Z",
+          "elapsed_seconds": 2678346,
           "missing_days": 0,
           "counter_decreased": false,
-          "downloads": 403
+          "downloads": 400
         }
       }
     },
     "docker.io/huginn/huginn": {
-      "count": 20483709,
+      "count": 20484140,
       "periods": {
         "1": {
           "requested_days": 1,
-          "from": "2026-12-31T17:51:29.266315Z",
-          "to": "2027-01-01T17:52:08.808598Z",
-          "elapsed_seconds": 86439,
-          "missing_days": 0,
-          "counter_decreased": false,
-          "downloads": 701
-        },
-        "7": {
-          "requested_days": 7,
-          "from": "2026-12-25T17:51:35.880102Z",
-          "to": "2027-01-01T17:52:08.808598Z",
-          "elapsed_seconds": 604832,
-          "missing_days": 0,
-          "counter_decreased": false,
-          "downloads": 5608
-        },
-        "30": {
-          "requested_days": 30,
-          "from": "2026-12-01T17:54:13.171100Z",
-          "to": "2027-01-01T17:52:08.808598Z",
-          "elapsed_seconds": 2678275,
-          "missing_days": 0,
-          "counter_decreased": false,
-          "downloads": 23900
-        }
-      }
-    },
-    "docker.io/huginn/huginn-single-process": {
-      "count": 12864121,
-      "periods": {
-        "1": {
-          "requested_days": 1,
-          "from": "2026-12-31T17:51:29.266315Z",
-          "to": "2027-01-01T17:52:08.808598Z",
-          "elapsed_seconds": 86439,
+          "from": "2027-01-01T17:52:08.808598Z",
+          "to": "2027-01-02T17:52:20.354541Z",
+          "elapsed_seconds": 86411,
           "missing_days": 0,
           "counter_decreased": false,
           "downloads": 431
         },
         "7": {
           "requested_days": 7,
-          "from": "2026-12-25T17:51:35.880102Z",
-          "to": "2027-01-01T17:52:08.808598Z",
-          "elapsed_seconds": 604832,
+          "from": "2026-12-26T17:51:55.663438Z",
+          "to": "2027-01-02T17:52:20.354541Z",
+          "elapsed_seconds": 604824,
           "missing_days": 0,
           "counter_decreased": false,
-          "downloads": 2784
+          "downloads": 4237
         },
         "30": {
           "requested_days": 30,
-          "from": "2026-12-01T17:54:13.171100Z",
-          "to": "2027-01-01T17:52:08.808598Z",
-          "elapsed_seconds": 2678275,
+          "from": "2026-12-02T17:53:13.853451Z",
+          "to": "2027-01-02T17:52:20.354541Z",
+          "elapsed_seconds": 2678346,
           "missing_days": 0,
           "counter_decreased": false,
-          "downloads": 12307
+          "downloads": 23948
+        }
+      }
+    },
+    "docker.io/huginn/huginn-single-process": {
+      "count": 12864235,
+      "periods": {
+        "1": {
+          "requested_days": 1,
+          "from": "2027-01-01T17:52:08.808598Z",
+          "to": "2027-01-02T17:52:20.354541Z",
+          "elapsed_seconds": 86411,
+          "missing_days": 0,
+          "counter_decreased": false,
+          "downloads": 114
+        },
+        "7": {
+          "requested_days": 7,
+          "from": "2026-12-26T17:51:55.663438Z",
+          "to": "2027-01-02T17:52:20.354541Z",
+          "elapsed_seconds": 604824,
+          "missing_days": 0,
+          "counter_decreased": false,
+          "downloads": 1816
+        },
+        "30": {
+          "requested_days": 30,
+          "from": "2026-12-02T17:53:13.853451Z",
+          "to": "2027-01-02T17:52:20.354541Z",
+          "elapsed_seconds": 2678346,
+          "missing_days": 0,
+          "counter_decreased": false,
+          "downloads": 12344
         }
       }
     }
