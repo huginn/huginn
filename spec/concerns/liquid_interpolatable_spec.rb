@@ -467,6 +467,25 @@ describe LiquidInterpolatable::Filters do
       agent.options['template'] = "{{ content | rebase_hrefs: 'http://example.com/support/files.html' }}"
       expect(agent.interpolated['template']).to eq(replaced_fragment)
     end
+
+    it 'rebases every URL in a list' do
+      agent.interpolation_context['content'] =
+        '<img srcset="a.png, b.png 1.5x, c,1.png 2x"><applet archive="a.jar,b.jar, c.jar"></applet>'
+      agent.options['template'] = "{{ content | rebase_hrefs: 'http://example.com/' }}"
+      expect(agent.interpolated['template']).to eq(
+        '<img srcset="http://example.com/a.png, http://example.com/b.png 1.5x, http://example.com/c,1.png 2x">' \
+        '<applet archive="http://example.com/a.jar,http://example.com/b.jar, http://example.com/c.jar"></applet>'
+      )
+    end
+
+    it 'leaves malformed URLs alone and rebases the others' do
+      agent.interpolation_context['content'] =
+        '<a href="mailto:">mail</a><a href="http://[host]/">host</a><a href="page.html">page</a>'
+      agent.options['template'] = "{{ content | rebase_hrefs: 'http://example.com/' }}"
+      expect(agent.interpolated['template']).to eq(
+        '<a href="mailto:">mail</a><a href="http://[host]/">host</a><a href="http://example.com/page.html">page</a>'
+      )
+    end
   end
 
   describe 'digest filters' do
